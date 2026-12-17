@@ -1,0 +1,898 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs}
+\usepackage{lmodern,array}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{xurl}
+\definecolor{link}{RGB}{19,67,95}
+\usepackage[colorlinks=true,linkcolor=link,citecolor=link,urlcolor=link,
+  pdftitle={A certified multi-spin SE(3) harmonic-analysis upper bound for congruent packings of regular dodecahedra in R3},
+  pdfauthor={Anders Houlberg}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\SE}{\mathrm{SE}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+
+\linespread{1.04}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovecaptionskip}{5pt}
+\setlength{\belowcaptionskip}{5pt}
+\AddToHook{cmd/thebibliography/after}{\setlength{\itemsep}{2pt}\raggedright}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+
+\title{\textbf{A certified multi-spin $\mathrm{SE}(3)$ harmonic-analysis upper bound\\for congruent packings of regular dodecahedra in $\mathbb{R}^3$}}
+\author{Anders Houlberg\\[3pt]
+  \small Ainders Math Lab, Copenhagen, Denmark\\
+  \small\href{mailto:anders@ainders.dk}{\texttt{anders@ainders.dk}}\quad
+  \href{https://orcid.org/0009-0001-5943-3957}{ORCID: 0009-0001-5943-3957}}
+\date{Version 1.0.0 --- 17 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $D \subset \R^3$ be a regular dodecahedron normalized to unit inradius, with
+exact volume $\vol(D) = \sqrt{13000 - 5800\sqrt{5}} = 5.550291028515510269\ldots$
+and full point symmetry group $I_h$ ($|I_h| = 120$, rotational subgroup
+$|I| = 60$). We prove that every congruent packing of $D$ in $\R^3$ (allowing
+arbitrary translations and independent rotations in $\SO(3)$) has upper packing
+density
+\[
+  \delta_{\max}(D) \;<\; 0.954935584
+  \qquad\Bigl(\text{exact raw upper bound } R < 0.94075360563,\quad
+  \varepsilon = \tfrac{1}{200}\Bigr).
+\]
+This improves Xiang's starred bound $0.974382123^*$~\cite{xiang2026dodecahedra}
+by $0.019446539$ (and the merged table entry $0.974381684617^*$ of
+Wright~\cite{wright2026} by $0.019446100617$, or $1.945$ percentage points) and the classical
+spherical-envelope bound $\vol(D)/(4\sqrt{2}) = 0.9811621059555\ldots$ of
+Torquato--Jiao~\cite{torquato2009nature,torquato2009pre}, bringing the
+cumulative closure of the gap from Torquato--Jiao toward the optimal
+Betke--Henk lattice packing density $(5+\sqrt{5})/8 = 0.904508497\ldots$~\cite{betke2000}
+to $> 34.2\%$ (with this new step alone closing $25.37$ percentage points of the
+original gap, approximately $2.87\times$ the $8.84\%$ step of~\cite{xiang2026dodecahedra}).
+
+Building on Xiang's multi-spin $\SE(3)$ framework and $7{,}200$-fold symmetry
+reduction~\cite{xiang2026dodecahedra}, the witness combines a compact
+$46$-function basis across four spin blocks ($S_0(10)+S_1(16)+S_3(9)+S_5(11)$,
+including non-radial odd-spin covariants $S_3(k=5)$ and $S_5(k=3)$) folding
+strictly into $62$ angular groups of radial degree at most $22$, an exact-$\Q$
+rank-$1$ $S_1(g,1,1)$ diagonal positive-definite barrier, and exact-$\Q$
+slab-midpoint binomial re-centering across the $6$D branch-and-bound domain.
+
+Verification is organized transparently across four layers:
+(1)~a zero-Mathlib, pure-\code{Init} Lean~4.34.1 formalization (\code{Tao102c},
+passing \code{lake --wfail build} and \code{leanchecker -v --fresh} with zero
+\code{sorry}, zero \code{native_decide}, and standard axioms only) certifying
+all-spin harmonicity and Bombieri reproducing identities over rational
+coordinates $\Q^3$, exact-$\Q$ Bareiss/$LDL^\top$ positive definiteness of all
+$46/46$ embedded witness pivots, exact binomial slab re-centering, exact
+$\Q(\sqrt{5})$ dot-product identities on unnormalized icosahedral axes, and
+pure-integer arithmetic enclosures;
+(2)~standalone zero-dependency Python \code{fractions.Fraction} verifiers
+independently recomputing all $558$ exact Stein contractions bit-for-bit,
+verifying all exact $\Q(\sqrt{5})$ domain-covering constants (\code{A_MAX_HI},
+\code{B_MAX_HI}, \code{T_I_HI}, all $18$ entries of \code{M6_IV}), group
+exponents, all $744 + 12{,}834$ outward-rounded intervals, and SHA-256 linkage of
+the witness, header, source, and all $10$ slab logs (the production-binary hash is
+recorded but not recomputed) with zero ULP gaps;
+(3)~a hardened, zero-FMA (\code{FMA_CNT = 0}), hardware-\code{FE_UPWARD} C++17
+\code{TM3} branch-and-bound certifier closing all $10/10$ contiguous slabs
+covering $[0,\infty) \times \mathcal{C}_{I_h} \times V_I$ ($624{,}151{,}110$
+visited nodes excluding domain rejections, $320{,}358{,}069$ terminal boxes,
+\code{uncert = 0}); and
+(4)~the pen-and-paper proofs given in this manuscript for the $\SE(3)$
+Cohn--Elkies inequality, the density extension of the harmonic kernel from
+$\Q^3$ to real axes and rotations, the closed fundamental-domain cover, and the
+floating-point rounding budget.
+\end{abstract}
+
+\section{Result and Context}\label{sec:intro}
+
+Let $D \subset \R^3$ be a regular dodecahedron normalized to unit inradius,
+\begin{equation}\label{eq:dod-def}
+  D \;=\; \bigl\{\, y \in \R^3 : |m_i \cdot y| \le 1 \text{ for } i = 1,\dots,6 \,\bigr\},
+\end{equation}
+where $m_1,\dots,m_6 \in S^2$ are the six icosahedral face-normal axes obtained by
+normalizing the unnormalized vectors $\mu_1,\dots,\mu_6 \in \Q(\sqrt{5})^3$ given by
+$(0,-1,-\phi)$, $(-1,-\phi,0)$, $(-\phi,0,-1)$, $(0,-1,\phi)$, $(-1,\phi,0)$,
+$(\phi,0,-1)$ with golden ratio $\phi = (1+\sqrt{5})/2$. Every axis has squared
+norm $\mu_i \cdot \mu_i = 1 + \phi^2 = (5+\sqrt{5})/2$, and every distinct pair
+$i \neq j$ satisfies
+\begin{equation}\label{eq:ih-dot}
+  5\,(\mu_i \cdot \mu_j)^2 \;=\; (\mu_i \cdot \mu_i)(\mu_j \cdot \mu_j),
+  \qquad\text{hence}\qquad
+  (m_i \cdot m_j)^2 \;=\; \frac{1}{5} \quad (i \neq j).
+\end{equation}
+In this normalization, the incident planes at the vertex in the positive
+$(1,1,1)$ direction give circumradius squared
+$r_{\mathrm{out}}^2 = 3(1+\phi^2)/\phi^4 = 15 - 6\sqrt{5}$, so
+$r_{\mathrm{out}} = \sqrt{15 - 6\sqrt{5}} = 1.2584085723\ldots$.
+Each pentagonal face has circumradius $\sqrt{r_{\mathrm{out}}^2 - 1}$.
+Summing the volumes of twelve pyramids of unit height yields
+$\vol(D) = 10(r_{\mathrm{out}}^2 - 1)\sin(2\pi/5)$, which squares to the exact
+$\Q(\sqrt{5})$ algebraic identity
+\begin{equation}\label{eq:volD-sq}
+  \vol(D)^2 \;=\; 13000 - 5800\sqrt{5},
+  \qquad
+  \vol(D) \;=\; \sqrt{13000 - 5800\sqrt{5}} \;=\; 5.550291028515510269\ldots
+\end{equation}
+In our certificate, we use the conservative rational upper bound
+$V_+ := 1110058280238133/(2\cdot 10^{14}) = 5.550291401190665 > \vol(D)$.
+
+A \emph{congruent packing} of $D$ in $\R^3$ is a family
+$\mathcal{P} = \{x_a + R_a D\}_{a \in J}$ with $(x_a, R_a) \in \R^3 \times \SO(3)$
+whose interiors are pairwise disjoint. Because $D = -D$ is centrally symmetric,
+allowing reflections in $\mathrm{O}(3)$ yields the exact same class of packings.
+With $Q_L := [-L,L]^3$, the upper congruent packing density of $D$ (entry
+\code{102c} in the Optimization Problems table~\cite{taoconstants}) is
+\[
+  \delta_{\max}(D) \;:=\; \sup_{\mathcal{P}}\; \limsup_{L \to \infty}\;
+  \sup_{c \in \R^3} \frac{\vol\!\bigl((c + Q_L) \cap \bigcup_{S \in \mathcal{P}} S\bigr)}{(2L)^3}.
+\]
+
+\begin{theorem}[Certified upper bound for Tao constant \code{102c}]\label{thm:main}
+Every congruent packing of regular dodecahedra $D \subset \R^3$ satisfies
+\[
+  \delta_{\max}(D) \;<\; 0.954935584.
+\]
+\end{theorem}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Congruent packing density bounds for regular dodecahedra in $\R^3$ (entry \code{102c}~\cite{taoconstants}). Gap closure is measured cumulatively from the spherical-envelope bound $A = \vol(D)/(4\sqrt{2}) = 0.9811621059555\ldots$ toward the optimal lattice density $B = (5+\sqrt{5})/8 = 0.904508497\ldots$.}
+\label{tab:history}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Bound / Construction & Source & Value & Gap closed \\
+\midrule
+Optimal lattice (lower bound) & Betke--Henk~\cite{betke2000} & $(5+\sqrt{5})/8 \approx 0.904508497$ & --- \\
+Inscribed sphere (unstarred) & Torquato--Jiao~\cite{torquato2009nature,torquato2009pre} & $0.9811621059555\ldots$ & $0.00\%$ \\
+$\SE(3)$ $S_0{+}S_1{+}S_5^{\mathrm{rad}}$ (starred) & Xiang~\cite{xiang2026dodecahedra} & $\le 0.974382123^*$ & $8.84\%$ \\
+Radial correction to~\cite{xiang2026dodecahedra} (starred) & Wright~\cite{wright2026} & $\le 0.974381684617^*$ & $8.85\%$ \\
+\textbf{$\SE(3)$ $S_0{+}S_1{+}S_3{+}S_5$} & \textbf{Theorem~\ref{thm:main}} & \textbf{$< 0.954935584$} & \textbf{$> 34.2\%$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In the Optimization Problems registry~\cite{taoconstants}, pull request
+\texttt{teorth/optimizationproblems\#1028} by Devin Wright (\code{d3lefts},
+registry key \code{[NW2026-102c]}~\cite{wright2026}), merged 17 December 2026
+(commit \code{8e319f4f}), records a nonnegative radial correction tightening
+Xiang's bound $0.974382123^*$~\cite{xiang2026dodecahedra} to $0.974381684617^*$
+alongside the unstarred classical bound
+$0.981162106$~\cite{torquato2009nature,torquato2009pre} (under the
+repository's verification policy, newly submitted bounds carry a provisional
+asterisk until confirmed by an independent human reviewer).
+Theorem~\ref{thm:main} lowers the upper bound by $0.019446539$ relative to
+Xiang's $0.974382123^*$ and by $0.019446100617$ ($1.945$ percentage points)
+relative to the current table entry $0.974381684617^*$. Even using conservative lower
+endpoints $A > 0.981162105$ and $B > 0.904508497$ (since $(A-U)/(A-B)$ increases
+in both $A$ and $B$ for $B < U < A$), we have
+$(A - 0.954935584)/(A - B) > 0.342$. Of this $34.2\%$ cumulative gap closure,
+Xiang's step accounts for $8.84\%$ and the new step closes an additional $25.37$
+percentage points of the original gap---approximately $2.87\times$ the step of
+\cite{xiang2026dodecahedra}.
+
+\section{From the \texorpdfstring{$\mathrm{SE}(3)$}{SE(3)} Packing Problem to a Folded Polynomial}\label{sec:framework}
+
+Following Cohn--Elkies~\cite{cohn2003}, de Oliveira Filho--Vallentin~\cite{oliveira2018},
+and Xiang~\cite{xiang2026dodecahedra}, let $K \subset \R^3$ be a compact,
+centrally symmetric convex body with point group $G = G^+ \times \{\pm I\} \subset \mathrm{O}(3)$.
+For a dilation parameter $\varepsilon > 0$, define the dilated body
+$K_\varepsilon := (1+\varepsilon)K$ and its open-interior overlap set
+\[
+  \Omega_\varepsilon(K) \;:=\; \bigl\{\, (x,R) \in \R^3 \times \SO(3) :
+  \operatorname{int}(K_\varepsilon) \cap \operatorname{int}(x + R K_\varepsilon) \neq \emptyset \,\bigr\}.
+\]
+Write $dg = dx\,dR$, where $dR$ is the Haar probability measure on $\SO(3)$.
+A continuous function $F : \SE(3) \to \R$ is of \emph{positive type} if
+$\sum_{i,j=1}^m c_i c_j F(g_i^{-1} g_j) \ge 0$ for all finite sequences
+$g_1,\dots,g_m \in \SE(3)$ and $c_1,\dots,c_m \in \R$.
+
+\begin{proposition}[$\SE(3)$ Cohn--Elkies inequality]\label{prop:se3-ce}
+Suppose $F \in C(\SE(3), \R) \cap L^1(\SE(3))$ is of positive type, satisfies
+$F(g) \le 0$ for all $g \notin \Omega_\varepsilon(K)$, and has
+$\widehat{F}_0 := \int_{\SE(3)} F(g)\,dg > 0$. Then
+\begin{equation}\label{eq:ce-bound}
+  \delta_{\max}(K) \;\le\; \frac{\vol(K)\, F(0,I)}{\widehat{F}_0}\,(1+\varepsilon)^3.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Replace $F(g)$ by $\tfrac12(F(g)+F(g^{-1}))$. Inversion preserves $dg$
+and $\Omega_\varepsilon(K)$, so this preserves the integral, the value at the
+identity, and the sign condition. The real quadratic forms are unchanged,
+and the resulting kernel is symmetric.
+Scaling both the body and all packing centers by $1+\varepsilon$ preserves
+packing density, so $\delta_{\max}(K) = \delta_{\max}(K_\varepsilon)$ and
+$\vol(K_\varepsilon) = (1+\varepsilon)^3\vol(K)$. For any congruent packing of
+$K_\varepsilon$, let $g_1,\dots,g_M \in \SE(3)$ denote the motions whose copies
+meet a cube $c + Q_L$ of side $2L$. Enlarge this cube by $\sqrt{L}$ on each
+face, and let $A := (c + Q_{L+\sqrt{L}}) \times \SO(3)$. Applying
+Cauchy--Schwarz for the positive-semidefinite kernel $(g,h) \mapsto F(g^{-1}h)$
+to the measures $\mu = \sum_{i=1}^M \delta_{g_i}$ and $\nu = \mathbf{1}_A\,dg$
+(justified by compact approximation of $\nu$ by finite sums) gives
+\[
+  \Bigl(\sum_{i=1}^M \int_A F(g_i^{-1}h)\,dh\Bigr)^2
+  \;\le\; \Bigl(\sum_{i,j=1}^M F(g_i^{-1}g_j)\Bigr)
+          \Bigl(\int_A \int_A F(g^{-1}h)\,dg\,dh\Bigr).
+\]
+By disjointness of interiors, $g_i^{-1}g_j \notin \Omega_\varepsilon(K)$ for
+all $i \neq j$, so the first right-hand factor is at most $M F(0,I)$. Because
+every copy meeting $c+Q_L$ has its center inside $c + Q_{L + \max_{y \in K_\varepsilon}\|y\|}$,
+each set $g_i^{-1}A$ contains all motions of translation norm at most
+$\sqrt{L} - \max_{y \in K_\varepsilon}\|y\|$, so the left-hand sum equals
+$M(\widehat{F}_0 + o(1))$ uniformly as $L \to \infty$ by integrability of $F$.
+The second right-hand factor equals $\int_{\SE(3)} F(h)\,|A \cap A h^{-1}|\,dh
+= |A|(\widehat{F}_0 + o(1))$ by dominated convergence, since right translation
+by fixed $h$ displaces each spatial point by a bounded distance. Rearranging
+gives $M/|A| \le (F(0,I)/\widehat{F}_0)(1+o(1))$. Since
+$|A|/(2L)^3 = (1 + L^{-1/2})^3 \to 1$ and the total volume inside $c+Q_L$ is
+at most $M \vol(K_\varepsilon)$, taking $\limsup_{L\to\infty}$ yields
+$\delta_{\max}(K) = \delta_{\max}(K_\varepsilon) \le \vol(K_\varepsilon)F(0,I)/\widehat{F}_0$,
+which is~\eqref{eq:ce-bound}.
+\end{proof}
+
+\paragraph{Gaussian-polynomial autocorrelation and exact scale.}
+Fix $s = s_a = 7/8$ and $\alpha = 2s^2 = 49/32$. For each harmonic-polynomial
+feature $\phi_p^{(\ell)}(y, w)$ defined in Section~\ref{sec:legendre}
+(homogeneous of degree $\ell$ in the auxiliary variable $w \in \R^3$), define
+the spatial Gaussian-polynomial basis function
+\begin{equation}\label{eq:psi-def}
+  \psi_p^{(\ell)}(y, w) \;:=\; \phi_p^{(\ell)}(2sy, w)\exp(-2s^2\|y\|^2)
+  \;=\; \phi_p^{(\ell)}(2sy, w)\exp(-\alpha\|y\|^2),
+\end{equation}
+and the orthogonal $\SE(3)$ representation
+$[U_\ell(x,R)\psi](y,w) := \psi(R^\top(y-x), R^\top w)$ on
+$L^2(\R^3) \otimes \mathcal{H}_\ell$, where $\mathcal{H}_\ell$ carries the
+Bombieri inner product $\langle\cdot,\cdot\rangle_{B,\ell}$
+(the usual inner product on symmetric $\ell$-tensors, hence $\SO(3)$-invariant).
+Given symmetric positive-semidefinite matrices $W^{(\ell)} \succeq 0$ for
+$\ell \in \{0,1,3,5\}$, define
+\begin{equation}\label{eq:F-def}
+  F(x,R) \;:=\; \frac{(2s)^3}{\pi^{3/2}} \sum_{\ell \in \{0,1,3,5\}} \sum_{p,q}
+  W^{(\ell)}_{pq}\,\bigl\langle \psi_p^{(\ell)},\; U_\ell(x,R)\psi_q^{(\ell)} \bigr\rangle_{L^2 \otimes B,\ell}.
+\end{equation}
+Factoring each $W^{(\ell)} = (L^{(\ell)})^\top L^{(\ell)}$ expresses $F(x,R)$
+as a finite sum of matrix-coefficient autocorrelations
+$\langle \Psi_r, U_\ell(x,R)\Psi_r \rangle$, so $F$ is continuous, integrable,
+and of positive type on $\SE(3)$.
+
+To evaluate~\eqref{eq:F-def} explicitly, put $h := sx$ and substitute
+$2sy = Z + h$, so $dy = (2s)^{-3}\,dZ$ and $2s(y - x) = Z - h$. Then
+$\exp(-2s^2\|y\|^2 - 2s^2\|y-x\|^2) = \exp(-\|Z\|^2 - \|h\|^2)$, and the factor
+$\pi^{-3/2} e^{-\|Z\|^2}\,dZ$ is the density of a centered Gaussian random
+vector $Z \sim N(0, I_3/2)$. Using $\SO(3)$-invariance of
+$\langle\cdot,\cdot\rangle_{B,\ell}$ and writing $(\pi_\ell(R)g)(w) := g(R^\top w)$,
+we obtain the exact factorization
+\begin{equation}\label{eq:folded}
+  F(x,R) \;=\; e^{-s^2\|x\|^2}\, P(x,R),
+\end{equation}
+where $P(x,R)$ is the real polynomial
+\begin{equation}\label{eq:P-expect}
+  P(x,R) \;=\; \sum_{\ell \in \{0,1,3,5\}} \sum_{p,q} W^{(\ell)}_{pq}\,
+  \mathbb{E}_{Z \sim N(0,I_3/2)}\Bigl[\bigl\langle
+    \phi_p^{(\ell)}(Z+h,\cdot),\;
+    \pi_\ell(R)\phi_q^{(\ell)}(R^\top(Z-h),\cdot)
+  \bigr\rangle_{B,\ell}\Bigr].
+\end{equation}
+In particular, $F(x,R) \le 0$ holds if and only if $P(x,R) \le 0$.
+
+\paragraph{Exact evaluation of $F(0,I)$, $\widehat{F}_0$, and the raw bound.}
+At $(x,R) = (0,I)$, equation~\eqref{eq:P-expect} gives
+\[
+\begin{aligned}
+  f_0 &\;:=\; F(0,I) \;=\; P(0,I) \;=\; \sum_{\ell \in \{0,1,3,5\}} \langle W^{(\ell)}, G^{(\ell)} \rangle, \\
+  G^{(\ell)}_{pq} &\;:=\; \mathbb{E}_{Z \sim N(0,I_3/2)}\bigl[\langle \phi_p^{(\ell)}(Z,\cdot), \phi_q^{(\ell)}(Z,\cdot)\rangle_{B,\ell}\bigr].
+\end{aligned}
+\]
+For the global integral $\widehat{F}_0 = \int_{\R^3} \int_{\SO(3)} F(x,R)\,dR\,dx$,
+integrating~\eqref{eq:F-def} first in $x$ and $y$ decouples the two factors:
+\[
+  \int_{\R^3} \psi_p^{(\ell)}(y,w)\,dy
+  \;=\; \frac{1}{(2s)^3} \int_{\R^3} \phi_p^{(\ell)}(u,w) e^{-\|u\|^2/2}\,du
+  \;=\; \frac{(2\pi)^{3/2}}{(2s)^3}\,\mathbb{E}_{Y \sim N(0,I_3)}\bigl[\phi_p^{(\ell)}(Y,w)\bigr].
+\]
+Every basis function in $S_1, S_3, S_5$ is odd in $y$ (Section~\ref{sec:legendre}),
+so its spatial integral vanishes identically (equivalently, $I_h$ has no nonzero
+invariant harmonics of odd degree). Hence \emph{only the $S_0$ block contributes
+to $\widehat{F}_0$}. Setting $v_p := \mathbb{E}_{Y \sim N(0,I_3)}[\phi_p^{(0)}(Y)]$
+and $\lambda := v^\top W^{(0)} v$, the normalization factors combine to
+\begin{equation}\label{eq:F0-hat}
+  \widehat{F}_0 \;=\; \frac{(2s)^3}{\pi^{3/2}} \cdot \frac{(2\pi)^3}{(2s)^6}\, v^\top W^{(0)} v
+  \;=\; \frac{\pi^{3/2}}{s^3}\,\lambda,
+  \qquad
+  v_{a,m} \;=\; \frac{c_m\, 2^{a+m/2}\,(3/2)_{a+m/2}}{m+1},
+\end{equation}
+where $c_0 = 1$, $c_m = 6$ for $m > 0$, and $(b)_j := b(b+1)\cdots(b+j-1)$ is
+the rising factorial (using the radial Gaussian moment
+$\mathbb{E}[\|Y\|^{2k}] = 2^k(3/2)_k$ and the spherical average
+$\int_{S^2} (m_i\cdot u)^m\,d\sigma(u) = 1/(m+1)$ for even $m$).
+Substituting $F(0,I) = f_0$ and~\eqref{eq:F0-hat} into~\eqref{eq:ce-bound}
+produces the exact raw ratio formula used by the certificate:
+\begin{equation}\label{eq:raw-formula}
+  \operatorname{raw} \;:=\; \frac{\vol(D)\,F(0,I)}{\widehat{F}_0}
+  \;=\; \frac{\vol(D)\,s^3\,f_0}{\lambda\,\pi^{3/2}},
+  \qquad
+  \delta_{\max}(D) \;\le\; \operatorname{raw}\cdot (1+\varepsilon)^3.
+\end{equation}
+(In the unnormalized convention without $(2s)^3/\pi^{3/2}$ in~\eqref{eq:F-def},
+$F_{\mathrm{unnorm}}(0,I) = (\pi/4s^2)^{3/2} f_0$ and
+$\widehat{F}_{0,\mathrm{unnorm}} = (\pi/2s^2)^3 \lambda$, yielding the exact
+same ratio~\eqref{eq:raw-formula}.)
+
+\section{Weighted Zonal Harmonic Kernels and Basis Folding}\label{sec:legendre}
+
+We build on Xiang's multi-spin $\SE(3)$ construction and symmetry
+reduction~\cite{xiang2026dodecahedra}, extending the angular basis via a
+weighted form of the classical zonal reproducing kernel and Fischer
+orthogonality~\cite[Theorems~2.1--2.2]{desomwutzig} (compare Xiang's concrete
+spin-$5$ construction in~\cite{xiang2026dodecahedra}). Throughout, the
+polynomial rule has exact rational coefficients $\alpha_{\ell,t} \in \Q$, while
+the axes $m_i \in S^2$, rotation $R \in \SO(3)$, and evaluation values are real.
+
+\begin{theorem}[Weighted zonal harmonic reproducing kernel]\label{thm:legendre}
+For each $\ell \in \N$, let $\tilde{P}_\ell(x) = \sum_{t=0}^{\lfloor \ell/2 \rfloor} \alpha_{\ell,t}\, x^{\ell - 2t} \in \Q[x]$
+be the monic Legendre polynomial with exact rational coefficients
+\begin{equation}\label{eq:alpha}
+  \alpha_{\ell,t} \;=\;
+  \frac{(-1)^t\, \ell!}{(\ell - 2t)!\, 2^t\, t!\, \prod_{j=1}^t (2\ell - 2j + 1)} \;\in\; \Q.
+\end{equation}
+For any finite family of unit vectors $\{m_i\}_{i=1}^N \subset S^2$, any
+exponent $k \in \N$, and any $y \in \R^3$, define the degree-$\ell$ homogeneous
+polynomial in $w \in \R^3$ by
+\begin{equation}\label{eq:Hkl}
+  H^{(k,\ell)}_y(w) \;:=\; \sum_{i=1}^N (m_i \cdot y)^k
+  \sum_{t=0}^{\lfloor \ell/2 \rfloor} \alpha_{\ell,t}\, \|w\|^{2t}\,(m_i \cdot w)^{\ell - 2t}.
+\end{equation}
+Then:
+\begin{enumerate}
+  \item \textbf{Harmonicity.} $\Delta_w H^{(k,\ell)}_y(w) = 0$ identically
+    for every $\ell, k \in \N$, $y \in \R^3$, and every unit-axis family $\{m_i\}_{i=1}^N \subset S^2$.
+  \item \textbf{Bombieri reproduction.} With the Bombieri inner product
+    $\langle f, g \rangle_{B,\ell} := \frac{1}{\ell!}\sum a!b!c!\, f_{a,b,c}\, g_{a,b,c}$
+    (summed over $a+b+c=\ell$) and the rotation action
+    $(\pi_\ell(R) g)(w) := g(R^\top w)$ for $R \in \SO(3)$,
+    for all $k_1, k_2, \ell \in \N$ and $y, z \in \R^3$,
+    \begin{equation}\label{eq:bombieri}
+      \bigl\langle H^{(k_1,\ell)}_y,\; \pi_\ell(R) H^{(k_2,\ell)}_z \bigr\rangle_{B,\ell}
+      \;=\; \sum_{i,j=1}^N (m_i \cdot y)^{k_1}\,(m_j \cdot z)^{k_2}\,\tilde{P}_\ell(m_i \cdot R m_j).
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Denote the inner sum of~\eqref{eq:Hkl} for a single unit axis $m \in S^2$ by
+$\tilde{H}_\ell(m;w)$. For $\|m\|^2 = 1$, direct differentiation gives
+\[
+  \Delta_w\bigl(\|w\|^{2t}(m\cdot w)^p\bigr)
+  \;=\; 2t(2t+2p+1)\|w\|^{2t-2}(m\cdot w)^p
+        + p(p-1)\|w\|^{2t}(m\cdot w)^{p-2}.
+\]
+Setting $p = \ell - 2t$, consecutive terms telescope to zero via the exact
+rational recurrence
+$\alpha_{\ell,t}(\ell-2t)(\ell-2t-1) + \alpha_{\ell,t+1}\,2(t+1)(2\ell-2t-1) = 0$,
+proving $\Delta_w \tilde{H}_\ell(m;\cdot) = 0$ and hence (1) by linearity.
+For~(2), for orthogonal $R \in \SO(3)$, substituting $R^\top w$ preserves
+$\|w\|^2$ and replaces $m_j \cdot w$ by $(R m_j) \cdot w$, so
+$\pi_\ell(R)\tilde{H}_\ell(m_j;\cdot) = \tilde{H}_\ell(R m_j;\cdot)$.
+Coordinate re-indexing yields the Bombieri adjointness identities
+\[
+  \langle (m\cdot w) f, g\rangle_{B,d+1}
+  = \frac{1}{d+1}\langle f, D_m g\rangle_{B,d},
+  \qquad
+  \langle \|w\|^2 f, g\rangle_{B,d+2}
+  = \frac{1}{(d+2)(d+1)}\langle f, \Delta_w g\rangle_{B,d}.
+\]
+Since $\tilde{H}_\ell(R m_j;\cdot)$ is harmonic, every $t \ge 1$ term of
+$\tilde{H}_\ell(m_i;\cdot)$ is Bombieri-orthogonal to $\tilde{H}_\ell(R m_j;\cdot)$,
+leaving only the $t=0$ term
+$\langle (m_i\cdot w)^\ell, \tilde{H}_\ell(R m_j;\cdot)\rangle_{B,\ell}
+= \tilde{H}_\ell(R m_j; m_i) = \tilde{P}_\ell(m_i \cdot R m_j)$
+(as $\|m_i\|^2 = 1$). Summing over $(i,j)$ yields~\eqref{eq:bombieri} over $\R$.
+\end{proof}
+
+\begin{remark}[Relation to the Lean formalization over $\Q^3$]\label{rem:lean-density}
+In \code{Tao102c/LegendreKernel.lean}, \code{Vec3} and \code{Mat3} have
+rational coordinates, and the rotated covariant \code{rotSpinCovariant} is
+defined directly by applying $R$ to each axis ($m_j \mapsto R m_j$). Thus Lean
+certifies Theorem~\ref{thm:legendre} for every $\ell \in \N$ over rational unit
+axes and rational unit-preserving matrices (which directly covers rational axis
+families such as the octahedral axes $E_3 \subset \Q^3$, but \emph{not} the
+icosahedral unit axes $M_6$, whose distinct dot products satisfy
+$(m_i\cdot m_j)^2 = 1/5 \notin \Q^2$). Harmonicity of~\eqref{eq:Hkl} and identity~\eqref{eq:bombieri}
+are polynomial identities with rational coefficients in
+the coordinates of $m_i, R, y, z$. Because rational unit vectors are dense in
+$S^2$ (via stereographic parametrization) and rational rotations are dense in
+$\SO(3)$ (via unit-quaternion parametrization on $S^3$), approximating each
+axis, the rotation, and $y,z$ separately and taking limits coefficientwise
+recovers the real identities used here. That density step and the orthogonal
+equivalence $(\pi_\ell(R)\tilde{H}_\ell(m_j;\cdot))(w) = \tilde{H}_\ell(R m_j; w)$
+are paper arguments, not Lean theorems.
+\end{remark}
+
+\paragraph{The $46$-function dodecahedron basis and parity.}
+Put $I_0(y) := 1$ and $I_m(y) := \sum_{i=1}^6 (m_i \cdot y)^m$ for even $m > 0$.
+In exact agreement with the ordered specification \code{blocks_spec} in
+\code{cert_102c_record.json}, the four spin blocks ($10+16+9+11 = 46$ basis
+functions) are:
+\begin{itemize}
+  \item $S_0$ ($10$ functions): $\|y\|^{2a} I_m(y)$ for
+    $(a,m) \in \{(0,0),(1,0),\dots,(5,0),(0,6),(1,6),(2,6),(0,10)\}$.
+  \item $S_1$ ($16$ functions):
+    $\phi^{\mathrm{g}}_{a,m}(y,w) := \|y\|^{2a} H_y^{(m,1)}(w) = \|y\|^{2a} \sum_{i=1}^6 (m_i\cdot y)^m(m_i\cdot w)$
+    for \code{"g"}, and
+    $\phi^{\mathrm{eg1}}_{a,m}(y,w) := \|y\|^{2a} I_m(y)(y\cdot w)$ for \code{"eg1"},
+    ordered as
+    $(\mathrm{g},0..5,1)$, $(\mathrm{g},0..3,5)$, $(\mathrm{eg1},0..2,6)$,
+    $(\mathrm{g},0..1,9)$, $(\mathrm{eg1},0,10)$.
+    Because $\sum_{i=1}^6 m_i m_i^\top = 2I_3$, we have
+    $H_y^{(1,1)}(w) = 2(y\cdot w)$, so $\phi^{\mathrm{g}}_{a,1}(y,w) = 2\|y\|^{2a}(y\cdot w)$
+    (yielding $G^{(1)}_{00} = 6$, i.e., $5376000/896000$ in \code{Cert102c.lean}).
+  \item $S_3$ ($9$ functions): $\|y\|^{2a} H_y^{(m,3)}(w)$ for
+    $(a,m) \in \{(0,3),\dots,(4,3),(0,5),\dots,(3,5)\}$.
+  \item $S_5$ ($11$ functions): $\|y\|^{2a} H_y^{(m,5)}(w)$ for
+    $(a,m) \in \{(0,1),\dots,(5,1),(0,3),\dots,(4,3)\}$.
+\end{itemize}
+For every $H_y^{(m,\ell)}$ in this basis, $m + \ell$ is even, which makes
+$H_y^{(m,\ell)}$ invariant under flipping the sign of any individual axis
+representative $m_i \mapsto -m_i$ and gives $H_{-y}^{(m,\ell)}(-w) = H_y^{(m,\ell)}(w)$.
+In the spatial variable alone, $H_{-y}^{(m,\ell)}(w) = (-1)^m H_y^{(m,\ell)}(w)$:
+every $S_0$ basis function is even in $y$, whereas every $S_1, S_3, S_5$ basis
+function is odd in $y$. Replacing $Z \mapsto -Z$ in~\eqref{eq:P-expect} negates
+both $Z+h \mapsto -(Z-h)$ and $Z-h \mapsto -(Z+h)$, multiplying both factors by
+the same block sign $(-1)^\ell$, hence $F(-x,R) = F(x,R)$ identically.
+
+\paragraph{Exact Gaussian contraction rule and $62$-group folding.}
+Write $h = sx$, $Y = Z+h$, $V = Z-h$ with $Z \sim N(0,I_3/2)$, and for an
+ordered axis pair $(i,j)$ set $a_0 := m_i$, $b_0 := R m_j$, $t := \|h\|^2 = s^2 r^2$,
+$p_1 := a_0 \cdot h$, $p_2 := -b_0 \cdot h$, and $c := a_0 \cdot b_0$.
+Completing the square in $Z \sim N(0,I_3/2)$ yields the closed-form moment
+generating function (with $D_0 := 1 - A - B$):
+\begin{equation}\label{eq:mgf}
+\begin{aligned}
+  &\mathbb{E}\exp\!\bigl(A\|Y\|^2 + B\|V\|^2 + u\,a_0\cdot Y + v\,b_0\cdot V\bigr) \\
+  &\quad=\; D_0^{-3/2} \exp\!\left(
+    \frac{t(A+B-4AB) + p_1 u(1-2B) + p_2 v(1-2A)}{D_0}
+    + \frac{u^2 + v^2 + 2c\,uv}{4 D_0}
+  \right).
+\end{aligned}
+\end{equation}
+Differentiating~\eqref{eq:mgf} at $(A,B,u,v)=(0,0,0,0)$ (equivalently applying
+the Stein/Isserlis recursion implemented in \code{verify_exact_102c_record.py})
+evaluates every ordered pair contraction in pure $\Q$, using
+$b_0\cdot Y = b_0\cdot V - 2p_2$, $a_0\cdot V = a_0\cdot Y - 2p_1$, and
+$Y\cdot V = (\|Y\|^2 + \|V\|^2)/2 - 2t$ for the mixed \code{eg1} inner products
+in $S_1$.
+
+Every basis function has total spatial degree at most $11$ (attained, for example, by
+$(\mathrm{eg1},0,10)$, $(\mathrm{eg1},2,6)$, $(\mathrm{g},1,9)$, $(\mathrm{g},3,5)$,
+$(\mathrm{g},5,1)$ in $S_1$, $(4,3)$ and $(3,5)$ in $S_3$, and $(5,1)$ and $(4,3)$ in $S_5$) and axis exponent at most $10$, so
+$P(x,R)$ has total radial degree at most $22$ in $r = \|x\|$ (i.e.\ degree
+$\le 11$ in $t = s^2 r^2$). Direct exact contraction across all $558$ ordered
+pairs produces terms with $p, q \le 10$ and $d \le 10$ in the monomials
+$(m_i\cdot u)^p(-u\cdot R m_j)^q(m_i\cdot R m_j)^d$ (where $u = x/r$, $r>0$).
+On unit vectors $u \in S^2$, the six icosahedral axes satisfy the exact
+$\Q(\sqrt{5})$ polynomial identities
+\[
+  \sum_{i=1}^6 1 = 6,\qquad
+  I_2(u) = 2,\qquad
+  I_4(u) = \frac{6}{5},\qquad
+  I_8(u) = \frac{28}{15} I_6(u) - \frac{14}{15}.
+\]
+Applying these identities (plus $\sum_i m_i m_i^\top = 2I_3$ for $d=1$ with
+$p=1$ or $q=1$, and $d=2,4$ with $p=0$ or $q=0$) folds the entire $558$-pair
+polynomial into exactly $62$ canonical angular groups:
+$6$ scalar/single-axis E-groups ($1$, $I_6(u)+I_6(R^\top u)$,
+$I_6(u)I_6(R^\top u)$, $I_{10}(u)+I_{10}(R^\top u)$,
+$I_6(u)I_{10}(R^\top u) + I_{10}(u)I_6(R^\top u)$,
+$I_{10}(u)I_{10}(R^\top u)$) and $56$ double-sum S-groups indexed by
+$(p,q,d)$ with $0 \le p \le q \le 9$, $1 \le d \le 10$, and
+$p+d \equiv q+d \equiv 0 \pmod{2}$ (combining $(p,q)$ and $(q,p)$ symmetrically
+when $p < q$). Every group carries an even radial polynomial
+$\sum_{k=0}^{11} c_k (s^2 r^2)^k$ with exact rational coefficients verified
+bit-for-bit against \code{cert_102c_record.json}.
+
+\section{Closed Fundamental Domain and Overlap Certificates}\label{sec:domain}
+
+Because $D$ has unit inradius, $(1+\varepsilon)D$ contains the open ball of
+radius $1+\varepsilon$. For every $(x,R)$ with $r = \|x\| < 2(1+\varepsilon)$,
+the midpoint $x/2$ lies in both $\operatorname{int}(D_\varepsilon)$ and
+$\operatorname{int}(x + R D_\varepsilon)$, so $(x,R) \in \Omega_\varepsilon(D)$.
+With $\varepsilon = 1/200$, this analytic inner overlap covers all
+$r \in [0, 201/100) = [0, 2.01)$.
+
+\paragraph{Symmetry reduction and closed covering of $S^2 \times \SO(3)$.}
+Let $I \subset \SO(3)$ be the proper icosahedral group ($|I|=60$) and
+$I_h = \{\pm I_3\}I \subset \mathrm{O}(3)$ ($|I_h|=120$). For $A \in I_h$ and
+$h \in I$, consider the joint action on $(u, R) \in S^2 \times \SO(3)$ given by
+\begin{equation}\label{eq:action}
+  (u, R) \;\longmapsto\; \bigl(A u,\; (\det A)\, A R h\bigr).
+\end{equation}
+The second coordinate lies in $\SO(3)$, and since $D = -D$ is invariant under
+$I_h$, the action preserves $\Omega_\varepsilon(D)$ (at fixed $r = \|x\|$).
+It also preserves $P(r u, R)$ identically: all single-axis exponents are even,
+and in every one of the $56$ double-sum groups the exponents $(p,q,d)$ satisfy
+$p+d \equiv q+d \equiv 0 \pmod{2}$, so the signs from permuting the unoriented
+axes $\{ \pm m_i \}$ and multiplying by $\det A \in \{\pm 1\}$ cancel.
+
+To prove that the reduced domain $\mathcal{C}_{I_h} \times V_I$ covers every
+orbit of~\eqref{eq:action}:
+\begin{enumerate}
+  \item \textbf{Translation cone $\mathcal{C}_{I_h}$.} Given $u \in S^2$, pick
+    an image $A u$ ($A \in I_h$) maximizing the third coordinate $u_3$, and
+    apply coordinate reflections in the first two coordinates (which belong to
+    $I_h$) so that $u_1, u_2 \ge 0$. By cyclic coordinate permutations and sign
+    changes in $I_h$, $u_3 > 0$, so we may write
+    $u = (a,b,1)/\sqrt{1+a^2+b^2}$ with $a,b \ge 0$. The reflection
+    $z \mapsto z - \frac{1}{2} n (n \cdot z)$ across the normal
+    $n = (\phi, 1, -\phi^{-1})$ ($\|n\|^2 = 4$) permutes the twelve signed face
+    normals $\{\pm m_i\}$ directly via $\phi^2 = \phi+1$, hence lies in $I_h$.
+    If $n \cdot u > 0$, this reflection strictly increases the third coordinate,
+    contradicting maximality of $u_3$. Therefore $n \cdot u \le 0$, i.e.,
+    \begin{equation}\label{eq:CIh}
+      a \ge 0,\qquad b \ge 0,\qquad \phi a + b \le \phi^{-1},
+      \qquad\text{whence}\qquad a \le \phi^{-2},\quad b \le \phi^{-1}.
+    \end{equation}
+    The resulting spherical triangle has angles $\pi/2, \pi/3, \pi/5$ and area
+    $\pi/30 = 4\pi/120$.
+  \item \textbf{Rotation cell $V_I$ (including $180^\circ$ rotations).}
+    With $A$ fixed, let $(s, v) \in S^3$ ($s \in \R, v \in \R^3$) be a unit
+    quaternion maximizing the scalar part $s$ among both lifts $\pm q$ of all
+    $60$ right translates $(\det A) A R h$ ($h \in I$). Right multiplication by
+    a $72^\circ$ rotation $(\cos(\pi/5), \pm \sin(\pi/5) m_i) \in I$ produces
+    scalar part $s\cos(\pi/5) \mp (v \cdot m_i)\sin(\pi/5) \le s$. Summing over
+    the six spanning axes implies $s > 0$ (even if the original rotation was a
+    $180^\circ$ half-turn with scalar part $0$, since right translation by a
+    group element moves it to positive scalar part). Setting $t := v/s \in \R^3$
+    gives the Rodrigues parametrization
+    $R(t) = ((1-\|t\|^2)I_3 + 2tt^\top + 2[t]_\times)/(1+\|t\|^2)$
+    (where $[t]_\times z = t \times z$) subject to
+    \begin{equation}\label{eq:VI}
+    \begin{aligned}
+      |m_i \cdot t| &\le \tan(\pi/10) && (i=1,\dots,6), \\
+      |t_j| &\le \frac{\sqrt{1+\phi^2}}{\phi}\tan(\pi/10) = \phi^{-2} && (j=1,2,3),
+    \end{aligned}
+    \end{equation}
+    where the coordinate bound follows by pairing the two axes having
+    coefficient $\pm\phi$ in coordinate $j$. (In fact, the remaining proper
+    icosahedral rotations have rotation angle at least $2\pi/3$, while
+    $\|t\| \le r_{\mathrm{out}}\tan(\pi/10) < \tan(\pi/6)$, so~\eqref{eq:VI}
+    is already the exact Voronoi cell $V_I$ of volume $1/60$ in $\SO(3)$.)
+\end{enumerate}
+All boundary ties are included in the closed inequalities~\eqref{eq:CIh}--\eqref{eq:VI}.
+The generic symmetry factor is $|I_h|\cdot|I| = 120 \cdot 60 = 7{,}200$, and the
+search header constants strictly enclose the box bounds:
+\code{A_MAX_HI} $= 0.381967 > \phi^{-2}$,
+\code{B_MAX_HI} $= 0.618035 > \phi^{-1}$,
+\code{T_I_HI} $= 0.381967 > \phi^{-2}$.
+
+\paragraph{Strict constructive overlap witnesses.}
+For a $6$D box $B$ in $(a,b,t_1,t_2,t_3,r)$, let $(x_0, R_0, y_0, z_0)$ be the
+fixed machine numbers returned by the midpoint overlap heuristic, treated as
+exact dyadic constants. For every $(x,R) \in B$, define the candidate point
+\[
+  y(x,R) \;:=\; y_0 + \tfrac{1}{2}\bigl(x - x_0 + (R - R_0)z_0\bigr).
+\]
+Using degree-$1$ Taylor models (\code{TM1}) with outward-rounded axis intervals
+\code{M6_IV}, the certifier discards $B$ as an overlap leaf \emph{only if} the
+upper enclosures satisfy $|m_i \cdot y(x,R)| < 1 + \varepsilon_{\mathrm{lo}}$ and
+$|m_i \cdot R^\top(y(x,R) - x)| < 1 + \varepsilon_{\mathrm{lo}}$ for all
+$i = 1,\dots,6$ uniformly over $B$. Whenever this passes, $y(x,R)$ is a common
+interior point of $D_\varepsilon$ and $x + R D_\varepsilon$ for every $(x,R) \in B$.
+The heuristic's optimality is never relied upon: if the strict test fails, the
+box proceeds to polynomial sign certification or subdivision. (The heuristic
+radial cutoff $r < 2.52(1+\varepsilon_{\mathrm{hi}})$ only skips attempting
+the overlap test at larger radii and never bypasses the sign test.)
+
+\section{Witness Conditioning, Slab Re-Centering, and Interval Certification}\label{sec:audit}
+
+\paragraph{Witness construction and $S_1(g,1,1)$ diagonal barrier.}
+The rational witness in \code{cert_102c_record.json} (denominator $D = 10^{28}$)
+was obtained via semidefinite programming with dual-radius across-group $L_1$
+penalties at $r = 4, 5$ and an exact-$\Q$ rank-$1$ diagonal addition on the
+basis element $(\mathrm{g},1,1) \in S_1$. Verification depends solely on the
+final archived matrices, not on optimizer tolerances. For $(\mathrm{g},1,1)$,
+the feature is $2\|y\|^2(y\cdot w)$, and its exact contribution per unit
+diagonal weight to $P(x,R)$ is the pure radial polynomial
+\[
+  B(t) \;=\; 4\,\mathbb{E}_{Z \sim N(0,I_3/2)}\bigl[\|Z+h\|^2\|Z-h\|^2(\|Z\|^2 - t)\bigr]
+  \;=\; \frac{105}{2} - 5t + 2t^2 - 4t^3,
+  \qquad t = s^2 r^2.
+\]
+Since $B'(t) = -5 + 4t - 12t^2 < 0$ for all $t \in \R$ and
+$B(49/16) = -60361/1024 < 0$ at $r = 2$ (normalized value $B(49/16)/B(0) = -8623/7680 \approx -1.123$),
+$B(t)$ is strictly negative for all $r \ge 2$. Adding a positive rational weight
+on $(\mathrm{g},1,1)$ preserves $W^{(1)} \succ 0$, leaves $\widehat{F}_0$
+unchanged, and increases $F(0,I)$ by $\frac{105}{2}$ times the weight; all
+verifiers evaluate the final matrices including this numerator cost.
+
+\paragraph{Exact-$\Q$ slab-midpoint re-centering.}
+Evaluating a degree-$22$ polynomial in $r$ directly on a box near $r \approx 5$
+causes severe interval wrapping. For each of the $9$ finite radial slabs
+covering $[2.0099, 6.50]$, the header stores coefficients pre-shifted in exact
+rational arithmetic to a dyadic slab midpoint $r_0$, then rounded outward to
+binary64 intervals:
+
+\begin{proposition}[Exact-$\Q$ slab-midpoint re-centering]\label{prop:recenter}
+For every $M \in \N$, every $c : \{0,\dots,M\} \to \Q$, and all $s^2, r_0, r \in \Q$,
+\[
+  \sum_{k=0}^M c_k (s^2)^k r^{2k}
+  \;=\; \sum_{j=0}^{2M} b_j\,(r - r_0)^j,
+  \qquad
+  b_j \;:=\; \sum_{\substack{0 \le k \le M \\ j \le 2k}}
+  c_k (s^2)^k \binom{2k}{j} r_0^{2k - j}.
+\]
+\end{proposition}
+
+\begin{proof}
+Expand $r^{2k} = (r_0 + (r - r_0))^{2k}$ by the binomial theorem and interchange
+the finite sums; the polynomial identity holds over $\R$ as well. (Formally
+verified over $\Q$ in \code{Tao102c/SlabRecenter.lean}.)
+\end{proof}
+
+\paragraph{Root overcover, subdivision, and infinite tail.}
+The rectangular angular grid partitions $[0, \texttt{A\_MAX\_HI}] \times [0, \texttt{B\_MAX\_HI}]
+\times [-\texttt{T\_I\_HI}, \texttt{T\_I\_HI}]^3$ into $3 \times 4 \times 4^3 = 768$
+closed boxes using exact shared grid endpoints. Exactly $192$ boxes (the three
+$(a,b)$ cells $(1,3),(2,2),(2,3)$ times $64$ rotation cells) are strictly
+outside~\eqref{eq:CIh} and discarded, leaving $576$ retained root boxes forming
+a closed overcover of $\mathcal{C}_{I_h} \times V_I$. Each retained root is
+pre-split twice before recursion ($2{,}304$ initial tasks per slab), and every
+bisection reuses the exact same machine midpoint for both children.
+A node terminates only under one of three sufficient conditions:
+(a)~wholly outside $\mathcal{C}_{I_h} \times V_I$ (\code{dom}),
+(b)~strictly certified overlap (\code{ov}), or
+(c)~strict upper bound $\mathrm{ub}(P) < 0$ (\code{neg}).
+A heuristic split (\code{skip}) divides the box and certifies both children;
+an unresolved box at depth $56$, hitting the node cap, or a partial root run
+forces a non-zero exit code and non-\code{PASS} status (\code{CAPPED},
+\code{PARTIAL}, or \code{FAIL}).
+For the unbounded tail $r \in [6.50, \infty)$, the reciprocal change of
+variable $\tau = 1/r \in [0, \mathrm{div\_up}(1, 6.50)]$ replaces $r^{2k}$ by
+$\tau^{22-2k}$, certifying $\tau^{22}P(u/\tau, R) < 0$ on the compact closed
+interval including $\tau = 0$ (where only the leading $k=11$ term remains and
+no division by zero occurs).
+
+\subsection{Enclosure invariant and rounding budget of the \texorpdfstring{\code{TM3}}{TM3} evaluator}\label{sec:tm-arith}
+
+Our C++17 certifier (\code{certify_102c_tm3.cpp}) adapts Chucheng Xiang's
+MIT-licensed \code{proof_s28_s5} evaluator~\cite{xiang2026dodecahedra}, adding
+support for $6$ E-groups and $56$ S-groups, exact-$\Q$ slab-midpoint re-centering, and hardened
+runtime/compile-time guards. The enclosure guarantee assumes IEEE~754 binary64
+arithmetic with gradual underflow, correctly directed basic operations and
+square root, no reassociation, no contraction (zero FMA), no excess precision
+(\code{FLT_EVAL_METHOD == 0}), finite inputs, and no invalid operation,
+overflow, or division by zero. In RC2, compile-time guards reject
+\code{__FAST_MATH__} and non-binary64 evaluation; every thread (main and every
+worker) executes \code{start_tm()} (verifying \code{FE_UPWARD}, directed
+rounding at $1+2^{-54}$, and gradual underflow at $2^{-1074}\cdot\frac{1}{2}$,
+and clearing exception flags) and \code{finish_tm()} (aborting non-zero on
+rounding-mode drift or \code{FE_INVALID|FE_DIVBYZERO|FE_OVERFLOW}); every
+reciprocal/inverse-square-root call aborts unless the interval hull is strictly
+positive and contains the expansion center; and every box evaluation aborts if
+the upper bound is non-finite.
+
+On the local unit cube $[-1,1]^d$, a degree-$p$ Taylor model encloses
+$f(z) \in Q(z) + [L,U]$ ($p=3$ for $P$, $p=1$ for overlap). For a machine center
+$m$, the radius is the larger of the two upward-rounded distances to the
+endpoints, covering the interval even when $m$ is rounded. Folding an interval
+coefficient $[l,h]$ to a point $c$ adds $\max(h-c, c-l)$ (rounded upward) to
+the remainder. Writing $A_i$ for the sum of absolute degree-$i$ coefficients of
+$Q_A$, $A = \sum_i A_i$, and $R_A = \max(|L_A|,|U_A|)$ (similarly $B_i,B,R_B$),
+truncated multiplication charges
+$\sum_{i+j>p} A_i B_j + R_A B + A R_B + R_A R_B$
+to the remainder plus floating-point rounding error.
+
+With directed rounding, $u = 2^{-52}$ and $\lambda = 2^{-1074}$, each basic
+operation has absolute error at most $u|\text{exact}| + \lambda$.
+A coefficient sum in $\le 5$ variables ($\le 56$ monomials) has aggregate error
+at most $u(A+B) + 56\lambda$, strictly below the code allowance
+$10^{-14}(A+B) + 10^{-290}$.
+In a truncated degree-$3$ product, each output coefficient at multi-index $\nu$
+($|\nu| \le 3$) combines at most $\prod_i (\nu_i+1) \le 8$ products and $\le 8$
+additions (doubling off-diagonal terms in squaring is exact), so every
+contribution passes through at most $16$ operations, bounding the aggregate
+error by $((1+u)^{16}-1)AB + 2000(1+u)^{16}\lambda$, well within the allowance
+$10^{-13}AB + 10^{-280}$.
+In the final $6$D accumulation, one radial term is followed by $61$
+angular--radial products with disjoint variables: each product contributes at
+most one scalar multiplication and one addition to each of the $84$ retained
+coefficients, giving longest path $\le 62$ operations and aggregate error at
+most $((1+u)^{62}-1)S + 11000(1+u)^{62}\lambda$, where
+$(1+u)^{62}-1 < 1.4\cdot 10^{-14}$ and the running norm bounds $S$ from above,
+again strictly within the accumulated allowance.
+
+For a positive interval $X$ containing expansion center $x_0$ with displacement
+interval $\Delta$, the cubic Lagrange remainders for $x^{-1}$ and $x^{-1/2}$
+are enclosed by $X^{-5}\Delta^4$ and $(35/128)X^{-9/2}\Delta^4$ (and first-order
+remainders by $X^{-3}\Delta^2$ and $(3/8)X^{-5/2}\Delta^2$). On finite slabs,
+each radial polynomial is expanded on the box with its fourth derivative divided
+by $24$ multiplied by $[0, h^4]$. Finally, each diagonal quadratic and its linear
+term are maximized jointly on $[-1,1]$ using the vertex when concave and
+interior, and the endpoints otherwise, while mixed quadratics and cubics are
+bounded in absolute value.
+
+\subsection{Hardened RC2 \texorpdfstring{$10$}{10}-slab production run and binary-tree audit}\label{sec:slabs}
+
+The hardened RC2 binary was compiled on Apple Silicon ARM64 with Apple Clang
+21.0.0 using \code{-O2 -std=c++17 -frounding-math -ffp-contract=off -pthread}
+with pinned \code{CERT_HEADER}, \code{CERT_HDR_SHA256}, and
+\code{CERT_SRC_SHA256} macros. Disassembly with \code{objdump -d --no-show-raw-insn}
+across all $19{,}627$ parsed instructions verified \code{FMA_CNT = 0} under a
+strict cross-architecture regex covering \code{vfmadd*}, \code{vfmsub*},
+\code{vfnmadd*}, \code{vfnmsub*}, \code{fmadd}, \code{fmsub}, \code{fnmadd},
+\code{fnmsub}, \code{fmla}, \code{fmls}, \code{fma}, and \code{fms}.
+All $10$ slabs covering $[2.0099,\infty)$ were executed from scratch with this
+final hardened binary (Table~\ref{tab:slabs}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Hardened RC2 $10$-slab production run (\code{logs_sub955/slab_0..9.log}). Columns list visited nodes excluding outside-domain rejections, negative leaves, overlap leaves, outside-domain rejections, and maximum depth. Every slab closed $576/576$ roots with \code{uncert = 0} and exit code $0$.}
+\label{tab:slabs}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Radial interval & Nodes & Negative & Overlap & Outside & Depth \\
+\midrule
+$[2.0099, 2.30]$ & $221{,}010{,}475$ & $32{,}455{,}878$ & $76{,}565{,}069$ & $2{,}970{,}885$ & $46$ \\
+$[2.30, 2.45]$   & $12{,}952{,}754$  & $3{,}404{,}563$  & $2{,}857{,}775$  & $430{,}382$     & $40$ \\
+$[2.45, 2.60]$   & $2{,}452{,}303$   & $1{,}174{,}076$  & $0$              & $106{,}455$     & $14$ \\
+$[2.60, 3.20]$   & $14{,}248{,}619$  & $6{,}838{,}689$  & $0$              & $573{,}545$     & $20$ \\
+$[3.20, 3.70]$   & $98{,}338{,}717$  & $47{,}713{,}851$ & $0$              & $2{,}913{,}319$ & $27$ \\
+$[3.70, 4.30]$   & $130{,}193{,}343$ & $62{,}794{,}525$ & $0$              & $4{,}606{,}597$ & $28$ \\
+$[4.30, 5.00]$   & $127{,}747{,}987$ & $61{,}781{,}975$ & $0$              & $4{,}186{,}341$ & $24$ \\
+$[5.00, 5.55]$   & $4{,}886{,}757$   & $2{,}318{,}014$  & $0$              & $253{,}033$     & $17$ \\
+$[5.55, 6.50]$   & $3{,}536{,}397$   & $1{,}639{,}381$  & $0$              & $259{,}939$     & $14$ \\
+$[6.50, \infty)$ & $8{,}783{,}758$   & $4{,}272{,}285$  & $0$              & $241{,}492$     & $16$ \\
+\midrule
+\textbf{Total} & $\mathbf{624{,}151{,}110}$ & $\mathbf{224{,}393{,}237}$ & $\mathbf{79{,}422{,}844}$ & $\mathbf{16{,}541{,}988}$ & $\mathbf{46}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On every slab, the visited-node count $T$ (excluding outside-domain rejections)
+and the three terminal counts $(a,b,c) = (\text{neg},\text{ov},\text{dom})$
+satisfy the exact binary-tree identity $T + c = 2(a+b+c) - 2304$. Across all
+$10$ slabs there are $320{,}358{,}069$ terminal boxes ($303{,}816{,}081$
+negative/overlap leaves plus $16{,}541{,}988$ outside-domain rejections); the
+$16{,}187{,}139$ logged \code{skip} events are internal heuristic subdivisions,
+not discarded boxes. At the start of each run, the binary repeats the same
+deterministic $2{,}000$-point (\code{srand(20261212)}) floating-point regression
+smoke test over the $t$-cube (tolerance $10^{-9}\max(1,|v|)$); this check is
+purely diagnostic and is not part of the proof. Each slab log records exact
+binary64 hexadecimal endpoints (zero ULP gaps from $2.0099 < 2.01$ through the
+shared closed endpoint $5.00$ to $\tau = 0$) and a
+\code{PROVENANCE} line giving the SHA-256 hashes of the header and C++ source.
+The script \code{verify_shards_102c.py} checks these against the live files, and
+uses \code{logs_sub955/RUN_PROVENANCE.json} to check the hashes of
+\code{cert_102c_record.json} and of every slab log; the production-binary hash in
+that file is recorded there but not recomputed.
+
+\section{Assembly of \texorpdfstring{Theorem~\ref{thm:main}}{Theorem 1} and Verification Scope}\label{sec:proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The four exact rational witness blocks in \code{cert_102c_record.json} have
+strictly positive rational $LDL^\top$/Bareiss pivots ($10 + 16 + 9 + 11 = 46/46$,
+verified independently in Lean and Python), so $W^{(\ell)} \succ 0$ and the
+resulting function $F(x,R)$ in~\eqref{eq:F-def} is continuous, integrable, and
+of positive type on $\SE(3)$. Exact contraction evaluates
+\[
+\begin{aligned}
+  F(0,I) &\;=\; \frac{12623179739696243353367206189788729}{896 \cdot 10^{31}}, \\
+  \lambda &\;=\; v^\top W^{(0)} v \;=\; \frac{9999999999999992563648320125}{10^{28}} \;>\; 0.
+\end{aligned}
+\]
+Using the conservative enclosures
+$V_+ = 1110058280238133/(2\cdot 10^{14}) = 5.550291401190665 > \vol(D)$
+(verified by squaring twice: $0 < 13000 - V_+^2$ and $(13000 - V_+^2)^2 < 5\cdot 5800^2$)
+and $P_- = 5568327996831707/10^{15} = 5.568327996831707 < \pi^{3/2}$
+(verified via Machin's identity $\pi = 16\arctan(1/5) - 4\arctan(1/239)$ with
+$16$ and $17$ alternating terms giving $\pi > \pi_- = 3.141592653589793$,
+together with $P_-^2 < \pi_-^3$), the exact rational upper bound $R = \texttt{raw\_hi\_Q}$
+in~\eqref{eq:raw-formula} satisfies
+\[
+  \operatorname{raw} \;\le\; R \;:=\; \frac{V_+\, s^3\, F(0,I)}{P_-\, \lambda}
+  \;=\; 0.940753605624898496\ldots \;<\; 0.94075360563.
+\]
+By Section~\ref{sec:domain}, every $(x,R) \notin \Omega_{1/200}(D)$ has
+$r \ge 2.01 > 2.0099$ and maps under~\eqref{eq:action} into the closed covering
+domain $[2.0099,\infty) \times \mathcal{C}_{I_h} \times V_I$. By the hardened
+$10$-slab zero-FMA \code{TM3} certification (Section~\ref{sec:audit}),
+$P(x,R) \le 0$ and hence $F(x,R) \le 0$ on all of
+$(\R^3 \times \SO(3)) \setminus \Omega_{1/200}(D)$. Applying
+Proposition~\ref{prop:se3-ce} with $\varepsilon = 1/200$ yields
+\[
+  \delta_{\max}(D) \;\le\; \left(\frac{201}{200}\right)^3 R
+  \;=\; 0.954935583823894544\ldots \;<\; 0.954935584.
+\]
+(Note that multiplying the coarser $9$-digit rounded raw value $0.940753606$ by
+$(201/200)^3$ gives $0.954935584204\ldots$, which would not suffice; using the
+exact fraction $R < 0.94075360563$ is essential.)
+\end{proof}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Transparent four-layer verification architecture and exact scope of each layer.}
+\label{tab:audit}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}@{}}
+\toprule
+Claim / Component & Verification Layer & Exact Scope and Artifact \\
+\midrule
+All-spin harmonicity \& Bombieri identity over $\Q^3$; general exact-$\Q$ Bareiss/$LDL^\top$ soundness; $46/46$ embedded witness pivots; binomial re-centering; unnormalized $\Q(\sqrt{5})$ dot-product check; integer enclosures for $V_+$, $P_-^2 < \pi_-^3$, $120\cdot 60=7200$, and rational arithmetic wrapper &
+Pure-\code{Init} Lean~4.34.1 (\code{Tao102c}, zero Mathlib, zero \code{sorry}, zero \code{native_decide}, standard axioms only) &
+\code{lean_bundle/} (\code{lake --wfail build}, \code{leanchecker -v --fresh}, \code{check_axioms.lean}). Embedded literals linked to JSON externally; real-axis extension, $\vol(D)^2$, $\pi_- < \pi$, and real packing inequality are outside Lean. \\
+\addlinespace
+Independent exact-$\Q$ Stein contraction ($558$ pairs $\to$ $62$ groups), $46/46$ $LDL^\top$, exact $\Q(\sqrt{5})$ domain constants (\code{A_MAX_HI}, \code{B_MAX_HI}, \code{T_I_HI}, $18$ \code{M6_IV}), \code{min_kt}/\code{max_kt}, $744+12{,}834$ intervals, binary-tree \& SHA-256 log provenance &
+Standalone Python~3 stdlib \code{fractions.Fraction} (rejects \code{-O}/\code{-OO}) &
+\code{verify_exact_102c_record.py} (5/5 PASS) + \code{verify_shards_102c.py} (10/10 PASS, binds JSON, header, C++ source, and slab logs; records the binary hash). \\
+\addlinespace
+$6$D non-positivity $P(x,R) \le 0$ on $([2.0099,\infty) \times \mathcal{C}_{I_h} \times V_I) \setminus \Omega_{1/200}(D)$ &
+Hardened zero-FMA ARM64 \code{FE_UPWARD} C++17 \code{TM3} branch-and-bound &
+\code{certify_102c_tm3.cpp} + \code{cert_102c_turbo_sub955.h} + \code{logs_sub955/} (\code{FMA_CNT = 0}, runtime \code{FE_UPWARD}/exception guards, $624{,}151{,}110$ nodes, $320{,}358{,}069$ terminals, \code{uncert = 0}). \\
+\addlinespace
+$\SE(3)$ Cohn--Elkies inequality, real density extension of Theorem~\ref{thm:legendre}, $\vol(D)^2$, Machin $\pi_-<\pi$, $\mathcal{C}_{I_h}\times V_I$ closed cover, \code{TM3} rounding budget &
+Pen-and-paper proofs (this manuscript +~\cite{cohn2003,desomwutzig,oliveira2018,xiang2026dodecahedra}) &
+Explicitly documented in Sections~\ref{sec:intro}--\ref{sec:proof}; not unified into a single monolithic Lean term. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Note on archived JSON diagnostic fields.}
+The immutable witness file \code{cert_102c_record.json} retains six trailing
+\code{sealed_*} diagnostic floats recorded during preliminary SDP exploration
+(including \code{sealed_max_6d_val = 1.38e-5} from a coarse unfiltered pre-pass
+and \code{sealed_max_6d_val_3xDE = -3.66e-50}). None of these diagnostic fields
+is read by any verification script or enters the proof; sign certification rests
+entirely on the $10$-slab \code{TM3} branch-and-bound run.
+
+\paragraph{Software provenance, licensing, and availability.}
+We build directly on Xiang's multi-spin construction, symmetry reduction, and
+zero-FMA \code{TM3} engine~\cite{xiang2026dodecahedra}. Our C++ certifier
+(\code{certify_102c_tm3.cpp}) and both Python verification scripts
+(\code{verify_exact_102c_record.py}, \code{verify_shards_102c.py}) adapt the
+corresponding \code{proof_s28_s5} programs from Chucheng Xiang's
+MIT-licensed \code{dodecahedron-packing-bounds} v1.0.0 release (commit
+\code{8ee13e8}, \url{https://github.com/xccElephant/dodecahedron-packing-bounds});
+we do not claim the core zero-FMA \code{TM3} evaluator as original. Our
+contribution consists of the expanded $S_0+S_1+S_3+S_5$ witness, exact-$\Q$
+slab-midpoint re-centering and runtime/provenance hardening, the pure-\code{Init}
+Lean~4 arithmetic and rational Bombieri reproducing-kernel bridge, and the complete
+re-certification achieving $\delta_{\max}(D) < 0.954935584$. The \code{v1.0.0}
+release archive \code{tao_102c_v1_0_0_verification.zip} identifies the adapted
+files in their headers and preserves Xiang's MIT copyright notice verbatim in
+\code{LICENSE} alongside CC~BY~4.0 licensing for the manuscript text and tables.
+Exploratory numerical probes for other solids (such as regular octahedra, entry
+\code{102b}~\cite{xiang2026platonic}) or tighter uncertified dodecahedron
+candidates are excluded from Theorem~\ref{thm:main}.\\
+Zenodo archive (\code{v1.0.0}): \url{https://doi.org/10.5281/zenodo.25345643}\\
+GitHub release (\code{v1.0.0}): \url{https://github.com/joangorting/ainders-dodecahedron-packing-102c}
+
+\paragraph{AI assistance.}
+AI systems assisted with the multi-spin basis and SDP exploration, exact-$\Q$
+sealing, C++17 \code{TM3} adaptation and slab re-centering, the pure-\code{Init}
+Lean~4.34.1 formalization, AI-assisted reviews of RC1 and RC2 (which identified
+the mathematical, formal-scope, verifier-hardening, and bibliographic
+corrections incorporated into RC2 and RC3), and manuscript drafting. Anders Houlberg
+directed the project and takes full responsibility for the mathematical claims,
+citations, verification integrity, and final text.
+
+\bibliographystyle{abbrv}
+\bibliography{references}
+\end{document}
