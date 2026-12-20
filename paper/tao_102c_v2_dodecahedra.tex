@@ -1,0 +1,426 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\emergencystretch=2em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\SO}{\mathrm{SO}(3)}
+\newcommand{\SE}{\mathrm{SE}(3)}
+\newcommand{\Ih}{I_h}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\tr}{\operatorname{tr}}
+
+\title{A Zero-Inflation Certified Upper Bound $\delta_{\mathrm{pack}}(D) \le 0.936902555$\\
+for Congruent Packings of Regular Dodecahedra in $\R^3$}
+\author{Anders Houlberg\\
+\small Ainders Math Lab, Copenhagen, Denmark\\
+\small\href{https://orcid.org/0009-0001-5943-3957}{ORCID: 0009-0001-5943-3957}}
+\date{Version 2.0.0 --- 20 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that the maximum congruent packing density of regular dodecahedra $D \subset \R^3$ under rigid motions in $\SE$ satisfies
+\[
+  \delta_{\mathrm{pack}}(D) \le 0.936902555
+  \qquad\text{(exact rational ceiling } 0.9369025543970106\ldots\text{)}.
+\]
+This zero-inflation ($\varepsilon=0$) bound improves the inscribed-sphere bound $0.981162106$~\cite{TJ09}, Xiang's certified bound $0.974382123$~\cite{Xiang26} and our earlier bound $0.954935584$~\cite{HouC}. Our new witness also yields a certified bound below Xiang's uncertified effective numerical estimate of approximately $0.937249$.
+Our witness combines a $6$-block, $101$-pivot multi-spin ($\ell \in \{0,1,5,6,10,12\}$, radial degree $26$) positive-type construction in the Oliveira Filho--Vallentin $\SE$ linear programming framework~\cite{OV19} (generalizing Cohn--Elkies~\cite{CE03}) with an exact symbolic $105 \to 60$ icosahedral syzygy reduction in $\Q(\sqrt{5})$, a zero-inflation two-chart algebraic facet-collar decomposition (\texttt{Chart\_FV}, \texttt{Chart\_EE\_pos}, \texttt{Chart\_EE\_neg}), and a $20$-slab bulk-and-tail branch-and-bound certifier.
+Every algebraic folding identity ($F_2=F_4=F_8=0$ in $\Q(\sqrt{5})[x_1,x_2,x_3]$ and all $45/45$ exact rational syzygies with max denominator $5625$) is proved symbolically with zero sampling in \nolinkurl{prove_syzygy_60_m12_exact.py} ($1125/1125$ exact $\Q(\sqrt{5})$ checks). In Lean~4 (\texttt{v4.33.1}, \texttt{leanchecker}, zero \texttt{sorry}, standard axioms only), we formally verify strict positive definiteness of all $6$ PSD witness blocks ($101/101$ pivots for all rational vectors), the exact coefficient-wise frame identities $F_2=F_4=F_8=0$, the algebraic inequalities for $\vol(D)^2 = 13000 - 5800\sqrt{5}$, the Machin $\pi^{3/2}$ lower bound, the headline ceiling from the imported exact-$\Q$ Gram tables, all header geometry enclosures, the inner bulk-collar overlap seam, and a single-pose $\Z[\sqrt{5}]$ check of all $45$ syzygy relations. The $6$-dimensional non-positivity certificate is executed in zero-FMA hardware-directed IEEE-754 \texttt{FE\_UPWARD} interval arithmetic with FIPS-180-4 runtime executable self-hashing and $48$ adversarial negative controls and C++ mutation guards.
+\end{abstract}
+
+\section{Main Result and Scope of the Claim}
+
+Let $\varphi := \frac{1+\sqrt{5}}{2}$ be the golden ratio, $L := \sqrt{1+\varphi^2} = \sqrt{\frac{5+\sqrt{5}}{2}}$, and let $M_6 = \{m_1,\dots,m_6\} \subset S^2$ be the six unit icosahedral $5$-fold face-normal axes
+\begin{align}\label{eq:m6}
+  m_1 &= \frac{(0,-1,-\varphi)}{L}, &
+  m_2 &= \frac{(-1,-\varphi,0)}{L}, &
+  m_3 &= \frac{(-\varphi,0,-1)}{L}, \nonumber\\
+  m_4 &= \frac{(0,-1,\varphi)}{L}, &
+  m_5 &= \frac{(-1,\varphi,0)}{L}, &
+  m_6 &= \frac{(\varphi,0,-1)}{L}.
+\end{align}
+Each $m_i$ has $\|m_i\| = 1$, and distinct axes satisfy $m_i \cdot m_j = \pm 1/\sqrt{5}$. We define the \emph{unit-inradius regular dodecahedron}
+\begin{equation}\label{eq:dod}
+  D := \bigl\{ y \in \R^3 : |m_i \cdot y| \le 1 \text{ for } i = 1,\dots,6 \bigr\}.
+\end{equation}
+Its inradius is $r_{\mathrm{in}} = 1$, its $12$ outward face normals are $\pm M_6$, its $20$ vertices $V_{20} = \pm V_{10}$ lie at circumradius
+\[
+  R_{\mathrm{out}} = \sqrt{15 - 6\sqrt{5}} \approx 1.258408572364819,
+\]
+its $30$ edges (of length $\sqrt{50 - 22\sqrt{5}} \approx 0.89805595315917$) lie along $15$ unit directions $E_{15}$, its support function is $h_D(w) = \max_{v \in V_{10}} |v \cdot w|$, and its exact volume satisfies
+\begin{equation}\label{eq:vol}
+  \vol(D)^2 = 13000 - 5800\sqrt{5},
+  \qquad
+  \vol(D) = 5.55029102851551026907\ldots
+\end{equation}
+Because packing density is scale-invariant, this normalization yields the same optimal densities as any other scaling. Since $D = -D$, two congruent copies $D$ and $x + RD$ ($x \in \R^3$, $R \in \SO$) have disjoint interiors if and only if $x \notin \operatorname{int}(D + RD)$. In spherical coordinates $x = r u$ ($r \ge 0$, $u \in S^2$), non-overlap is equivalent to $r \ge r_c(u, R)$, where the exact contact radius is
+\begin{equation}\label{eq:rc}
+  r_c(u, R)
+  := \inf_{\substack{w \in \R^3 \setminus \{0\}\\ w \cdot u > 0}}
+     \frac{h_D(w) + h_{RD}(w)}{w \cdot u}
+  = \min_{\substack{w \in \mathcal{N}(R)\\ w \cdot u > 0}}
+     \frac{h_D(w) + h_D(R^T w)}{w \cdot u}.
+\end{equation}
+Here $\mathcal{N}(R)$ is the finite set of candidate separating facet normals of the Minkowski sum $D + RD$: the $12$ face normals $\pm M_6$ of $D$, the $12$ face normals $\pm R M_6$ of $RD$, and the nonzero cross products $\pm(e_a \times R e_b)$ of edge directions $e_a, e_b \in E_{15}$. Since $B(0, 1) \subset D \subset B(0, R_{\mathrm{out}})$, every pose satisfies the universal contact bounds
+\begin{equation}\label{eq:rc-bounds}
+  2 \le r_c(u, R) \le 2 R_{\mathrm{out}} = 2\sqrt{15 - 6\sqrt{5}} < 2.52
+  \qquad \forall (u, R) \in S^2 \times \SO.
+\end{equation}
+
+\begin{theorem}[Main Congruent Packing Bound]\label{thm:main}
+Let $\delta_{\mathrm{pack}}(D)$ denote the supremum upper density of all packings of $\R^3$ by congruent copies $\{x_i + R_i D\}$ with $(x_i, R_i) \in \SE$. Then
+\[
+  \delta_{\mathrm{pack}}(D) \le 0.936902555.
+\]
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\caption{Selected bounds and a numerical estimate for congruent packings of regular dodecahedra in $\R^3$.}
+\label{tab:comparison}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lllc@{}}
+\toprule
+Result & Density & Scope & Certified \\
+\midrule
+Torquato--Jiao (2009)~\cite{TJ09} & $\le 0.981162106$ & Congruent ($\SE$, asymptotic) & Yes \\
+Xiang (2026)~\cite{Xiang26} & $\le 0.974382123$ & Congruent ($\SE$, $\varepsilon > 0$) & Yes \\
+Houlberg (2026)~\cite{HouC} & $\le 0.954935584$ & Congruent ($\SE$, $\varepsilon > 0$) & Yes \\
+Xiang (effective SDP)~\cite{Xiang26} & $\approx 0.937249$ & Congruent ($\SE$, uncertified) & No \\
+\textbf{This work (\texttt{102c v2.0.0})} & $\mathbf{\le 0.936902555}$ & \textbf{Congruent ($\SE$, $\varepsilon = 0$)} & \textbf{Yes} \\
+\midrule
+Betke--Henk (2000)~\cite{BH00} lattice lower bound & $\ge 0.904508497$ & Translative lattice & Exact \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Xiang's higher-degree numerical experiment~\cite{Xiang26} gave an uncertified raw value near $0.936687$, corresponding to approximately $0.937249$ after dilation by $1+2\times 10^{-4}$. Our certified bound lies between those values and uses a different witness. The bulk certifier and verification tooling adapt material from Xiang's \texttt{proof\_s28\_s5} (commit \texttt{8ee13e8}).
+
+\section{Positive-Type Witness and Cohn--Elkies Normalization Chain}
+
+We apply the $\SE$ linear programming bound of Oliveira Filho and Vallentin~(2018)~\cite{OV19}, generalizing the Cohn--Elkies sphere-packing framework~\cite{CE03} to the centrally symmetric icosahedral body $D = -D$.
+
+\begin{theorem}[Oliveira Filho--Vallentin, 2018~\cite{OV19}]\label{thm:ov}
+Let $f : \R^3 \times \SO \to \R$ be continuous, integrable, and of positive type on $\SE$ (so $[f(R_i^T(x_j - x_i), R_i^T R_j)]_{i,j} \succeq 0$ for every finite set $\{(x_i, R_i)\} \subset \SE$), with $f(0, I) > 0$ and $\hat{f}(0) := \int_{\R^3} \int_{\SO} f(x, R)\, d\mu(R)\, dx > 0$, where $\mu$ is Haar probability measure. If $f(x, R) \le 0$ whenever $\|x\| \ge r_c(x/\|x\|, R)$, then
+\begin{equation}\label{eq:ov-bound}
+  \delta_{\mathrm{pack}}(D) \le \vol(D)\,\frac{f(0, I)}{\hat{f}(0)}.
+\end{equation}
+\end{theorem}
+
+\subsection{Explicit 6-Block Multi-Spin Basis and Exact-\texorpdfstring{$\Q$}{Q} Factorization}
+
+Fix the Gaussian scale $\sigma_a = 7/8$ (so $\alpha = 2\sigma_a^2 = 49/32$). For each spin $\ell \in \{0, 1, 5, 6, 10, 12\}$, let $V_\ell = \mathrm{Sym}^\ell_0(\R^3)$ be the $(2\ell+1)$-dimensional real space of symmetric traceless rank-$\ell$ tensors with Frobenius inner product, carrying the orthogonal $\SO$-representation $\rho_\ell(R) = R^{\otimes \ell}$ and the unitary $\SE$-representation $(\pi_\ell(x, R)\phi)(y) := \rho_\ell(R)\phi(R^T(y - x))$ on $L^2(\R^3; V_\ell)$. For symmetric positive definite matrices $W^{(b)} = \mathrm{DEN}^{-1} W^{(b)}_{\mathrm{int}} \succ 0$ ($\mathrm{DEN} = 10^{24}$), define
+\[
+  f(x, R) := \sum_{b \in \{S_0, S_1, S_5, S_6, S_{10}, S_{12}\}} \sum_{i,j=1}^{n_b} W^{(b)}_{ij} \langle \phi^{(b)}_i, \pi_{\ell_b}(x, R)\phi^{(b)}_j \rangle_{L^2(\R^3; V_{\ell_b})},
+\]
+with $\phi^{(b)}_i(y) = \psi^{(b)}_i(2\sigma_a y)\, e^{-2\sigma_a^2 \|y\|^2}$ and total dimension $\sum_b n_b = 14 + 23 + 22 + 22 + 13 + 7 = 101$:
+\begin{itemize}
+  \item \textbf{$S_0$} ($\ell=0$, $n=14$): $\psi_{a,0}(z) = \|z\|^{2a}$ ($0 \le a \le 6$), and $\psi_{a,m}(z) = \|z\|^{2a}\sum_{c=1}^6 (m_c \cdot z)^m$ for $(m, a) \in \{6\}\times\{0..3\} \cup \{10\}\times\{0,1\} \cup \{12\}\times\{0\}$.
+  \item \textbf{$S_1$} ($\ell=1$, $n=23$): $\psi_{\mathrm{g},a,m}(z) = \|z\|^{2a}\sum_{c=1}^6 (m_c \cdot z)^m m_c$ and $\psi_{\mathrm{eg1},a,m}(z) = \|z\|^{2a}\bigl(\sum_{c=1}^6 (m_c \cdot z)^m\bigr) z$.
+  \item \textbf{$S_5, S_6, S_{10}, S_{12}$} ($\ell \in \{5,6,10,12\}$, $n=22,22,13,7$): $\psi^{(\ell)}_{a,k}(z) = \|z\|^{2a}\sum_{c=1}^6 (m_c \cdot z)^k \Pi_\ell(m_c^{\otimes \ell})$, where $\langle \Pi_\ell(u^{\otimes \ell}), \Pi_\ell(w^{\otimes \ell}) \rangle = \tilde{P}_\ell(u \cdot w)$ for unit $u,w$. Here $\Pi_\ell$ is orthogonal projection onto $V_\ell$ and $\tilde{P}_\ell$ is the monic Legendre polynomial of degree $\ell$.
+\end{itemize}
+
+The witness JSON lists all indices under \texttt{blocks\_spec}. Each block has fixed polynomial parity. The axial powers in each summand have the parity of the tensor spin, with an even axial power and an explicit vector factor for $\mathrm{eg1}$. Thus axis reversals leave the sums unchanged. Factoring $W^{(b)}=L_b L_b^T$ writes each block as a sum of coefficients $\langle h,\pi_{\ell_b}(x,R)h\rangle$ with $h=\sum_i (L_b)_{ik}\phi_i^{(b)}$ for a column $k$. Unitarity gives positive type by the Gram criterion. The functions are Schwartz in translation uniformly over rotations.
+
+Completing the square $t = 2\sigma_a(y - x/2)$ factors out the strictly positive Gaussian weight:
+\begin{equation}\label{eq:factorization}
+  f(x, R) = \frac{\pi^{3/2}}{(2\sigma_a)^3}\, e^{-\alpha \|x\|^2 / 2}\, P(x, R),
+  \qquad \alpha = 2\sigma_a^2 = \frac{49}{32},
+\end{equation}
+where $P(x, R)$ is a real polynomial of total degree $26$ in $r = \|x\|$ (even powers $s = (\sigma_a r)^2$ up to $k_t \le 13$) whose angular dependence is an exact rational combination of $105$ $\Ih$-invariant Stein angular groups. For $T\sim\mathcal{N}(0,I_3/2)$ and $Z\sim\mathcal{N}(0,I_3)$, write
+\[
+ G_{ij}^{(b)}=\mathbb E\langle\psi_i^{(b)}(T),\psi_j^{(b)}(T)\rangle,
+ \qquad v_{0,i}=\mathbb E\psi_i^{(S_0)}(Z).
+\]
+In $\hat f(0)$, integrate over translations first. Fubini and $z=R^T(y-x)$ give $\langle\int\phi_i,\rho_\ell(R)\int\phi_j\rangle$ for each coefficient. Haar integration now kills all $\ell>0$ since these spins have no invariant vectors. For $S_0$, the substitution $z=2\sigma_a y$ gives $\int\phi_i=(2\pi)^{3/2} v_{0,i}/(2\sigma_a)^3$. Thus, using the sign condition proved below,
+\[
+  f(0, I) = \frac{\pi^{3/2}}{(2\sigma_a)^3}\, f_0,
+  \qquad
+  \hat{f}(0) = \frac{(2\pi)^3}{(2\sigma_a)^6}\, \lambda,
+  \qquad
+  \delta_{\mathrm{pack}}(D) \le \vol(D)\,\frac{\sigma_a^3 f_0}{\pi^{3/2} \lambda},
+\]
+with exact rational $f_0 = \sum_b \langle W^{(b)}, G^{(b)} \rangle = 20.573334966896027\ldots$ and $\lambda = v_0^T W^{(S_0)} v_0 = 14.663085942056048\ldots > 0$. Using the exact rational enclosures
+\begin{align*}
+  V_{\mathrm{hi}} &= \frac{13875727571289}{2500000000000} > \vol(D)
+  \quad\text{since } 0 < 13000-V_{\mathrm{hi}}^2,\quad (13000 - V_{\mathrm{hi}}^2)^2 < 5 \cdot 5800^2, \\
+  \pi^{3/2}_{\mathrm{lo}} &= \frac{5568327996831707}{10^{15}} < \pi_{\mathrm{Machin,lo}}^{3/2} < \pi^{3/2},
+\end{align*}
+where $\pi_{\mathrm{Machin,lo}} = 16\,\arctan_{\mathrm{lo}}(1/5) - 4\,\arctan_{\mathrm{hi}}(1/239)$ is derived purely in exact $\Q$ from alternating Taylor truncations, we obtain the exact rational upper bound
+\begin{align*}
+  \frac{V_{\mathrm{hi}}\,\sigma_a^3\,f_0}{\pi^{3/2}_{\mathrm{lo}}\,\lambda}
+  &= \frac{332867164001591020906691704305830906119466296983137799}{355284722449949893653352353544215054386908328542208000} \\
+  &= 0.9369025543970106\ldots \le 0.936902555.
+\end{align*}
+The independent script \nolinkurl{verify_quadrature_crosscheck.py} evaluates $f_0$ and $\lambda$ by $15^3$-node Gauss--Hermite quadrature at $45$-digit precision (the rule is algebraically exact through degree $29\ge26$). Using the same $V_{\mathrm{hi}}$ and $\pi^{3/2}_{\mathrm{lo}}$, it checks that the resulting bound has relative error below $10^{-25}$. At $12$ poses the direct quadrature agrees with both the raw and reduced polynomials to error below $10^{-20}$ after division by $\max(1,|P_{105}|)$. These finite-precision diagnostics supplement the exact symbolic checks.
+
+\section{Zero-Sampling Symbolic \texorpdfstring{$105 \to 60$}{105 to 60} Icosahedral Syzygy Reduction}
+
+\begin{proposition}[Icosahedral Frame Identities and $105 \to 60$ Reduction]\label{prop:syzygy}
+For every $x \in \R^3$, the six unit icosahedral axes $M_6$ satisfy the three exact polynomial identities in $\Q(\sqrt{5})[x_1, x_2, x_3]$:
+\begin{align*}
+  F_2(x) &:= \sum_{i=1}^6 (m_i \cdot x)^2 - 2\|x\|^2 = 0, \\
+  F_4(x) &:= \sum_{i=1}^6 (m_i \cdot x)^4 - \frac{6}{5}\|x\|^4 = 0, \\
+  F_8(x) &:= \sum_{i=1}^6 (m_i \cdot x)^8 - \frac{28}{15}\|x\|^2 \sum_{i=1}^6 (m_i \cdot x)^6 + \frac{14}{15}\|x\|^8 = 0.
+\end{align*}
+Consequently, all $105$ Stein angular groups of degree $m \le 12$ lie in the $\Q$-linear span of the $60$ retained groups ($10$ decoupled $E$-groups over $\{1, I_6, I_{10}, I_{12}\}$ and $50$ coupled $S$-groups with $p+d, q+d \in \{6, 10, 12\}$), via an exact $60 \times 105$ rational reduction matrix $M_{\mathrm{red}} \in \Q^{60 \times 105}$ with common denominator $5625 = 3^2 \cdot 5^4$.
+\end{proposition}
+
+\begin{proof}
+Scaling $m_i = \tilde{m}_i / L$ with $\tilde{m}_i \in \Q(\sqrt{5})^3$ and $L^{-2} = (5-\sqrt{5})/10 \in \Q(\sqrt{5})$, expansion of $F_2, F_4, F_8$ in $\Q(\sqrt{5})[x_1,x_2,x_3]$ vanishes identically on every monomial $x_1^i x_2^j x_3^k$ (proved symbolically in \texttt{prove\_syzygy\_60\_m12\_exact.py} and kernel-checked in Lean~4 by \texttt{ih\_frame\_F2\_zero}, \texttt{ih\_frame\_F4\_zero}, \texttt{ih\_frame\_F8\_zero}).
+Polarizing $F_2(w + \lambda u) = F_4(w + \lambda u) = F_8(w + \lambda u) = 0$ for unit vectors $u, w \in S^2$ with $t = u \cdot w$, equating coefficients of $\lambda^p$, substituting $w = R m_j$ (so $t = -m_j \cdot v$ where $v = -R^T u$), multiplying by $(m_j \cdot v)^q$ ($0 \le q \le 12$), summing over $j = 1,\dots,6$, and symmetrizing $(u, v, R) \leftrightarrow (v, u, R^T)$ gives rational linear identities. We keep the relations for which the two axial degrees are even and at most $12$ in every term. The resulting $70\times122$ system includes $17$ auxiliary columns in addition to the $105$ target groups. Exact row reduction (\texttt{DomainMatrix.rref()} over $\Q$) gives rank $62$, with pivots in all $17$ auxiliary columns and the $45$ target columns to be eliminated. This leaves $45$ relations expressing the eliminated target groups in terms of the $60$ retained groups. Their coefficients have common denominator $5625$. Every relation is additionally verified in exact $\Q(\sqrt{5})$ across $25$ rational Cayley-transform poses ($1125/1125$ exact $0 + 0\sqrt{5}$) in \nolinkurl{prove_syzygy_60_m12_exact.py}, and checked on a canonical rational witness pose in the Lean~4 kernel (\texttt{cert102cV2\_all\_45\_syzygies\_exact\_Z5}).
+\end{proof}
+
+\section{Symmetry Reduction and the 2-Chart Icosahedral Collar Covering Theorem}
+
+Because each block basis function is $\Ih$-equivariant and the convolution kernel satisfies $f(x, R) = f(-R^T x, R^T)$, the polynomial $P(x, R)$ is invariant under the $7200$-element matched-determinant symmetry group
+\[
+  G_{\mathrm{sym}} := \bigl\{(g, h) \in \Ih \times \Ih : \det g = \det h\bigr\}
+  \qquad (|G_{\mathrm{sym}}| = 120 \cdot 60 = 7200),
+\]
+acting by $(x, R) \mapsto (g x, g R h^{-1})$ (note $\det(g R h^{-1}) = (\det g)(\det h) = +1$, preserving $\SO$), together with the copy-exchange involution $\iota(x, R) = (-R^T x, R^T)$ (preserving $P$ and $r_c$).
+
+\subsection{Bulk Fundamental Domain \texorpdfstring{$C_{\Ih} \times V_I$}{C(Ih) x V(I)}}
+
+The full icosahedral group $\Ih$ ($|\Ih| = 120$) is the reflection group $H_3$ generated by the mirror planes orthogonal to the $15$ edge directions $E_{15}$. One closed fundamental Weyl chamber on $S^2$ is
+\[
+  C_{\Ih} := \Bigl\{ u = \frac{(a, b, 1)}{\sqrt{1 + a^2 + b^2}} : a \ge 0,\; b \ge 0,\; \varphi a + b \le \frac{1}{\varphi} \Bigr\},
+\]
+whose extreme rays correspond to the edge midpoint $(0,0,1)$, the $5$-fold face center in direction $(0,1/\varphi,1)$ and the $3$-fold vertex in direction $(1/\varphi^2,0,1)$. These form an incident flag, as is also seen from the adjacent normals $-m_1,m_4$ along the edge and $-m_3$ at its endpoint. The spherical flag triangles tile $S^2$ by regularity, and the full symmetry group acts transitively on them.
+Choose $g\in\Ih$ with $gu\in C_{\Ih}$, let $d=\det g$, and choose $h'\in I$ minimizing the rotation angle of $(dgR)(h')^T$. Then $h=dh'$ has $\det h=d$ and $gRh^T=(dgR)(h')^T\in\SO$.
+In Rodrigues coordinates
+$R(t)=I_3+2([t]_\times+[t]_\times^2)/(1+\|t\|^2)$
+the Voronoi cell about the identity is
+\[
+  V_I := \bigl\{ t \in \R^3 : |m_k \cdot t| \le \tan(\pi/10) \text{ for } k = 1,\dots,6 \bigr\}
+  \subset \bigl[-1/\varphi^2, 1/\varphi^2\bigr]^3,
+\]
+Indeed, write $gRh^T$ as a unit quaternion $(c,z)$ with $c\ge0$. A comparison with any rotation in $I$ through $\gamma\in(0,\pi]$ about a unit axis $n$ and its inverse gives
+$|c\cos(\gamma/2)\pm(z\cdot n)\sin(\gamma/2)|\le c$.
+The six axes $m_k$ span $\R^3$, so $c>0$. Putting $t=z/c$ yields the equivalent inequalities $|t\cdot n|\le \tan(\gamma/4)$. For $\gamma=2\pi/5$ these cut out $\tan(\pi/10)D$.
+Its coordinate maxima are $L\tan(\pi/10)/\varphi=1/\varphi^2$ by the defining pairs of face inequalities.
+Its circumradius $R_{\mathrm{out}}\tan(\pi/10)<\tan(\pi/6)$ makes all other constraints redundant, since all other nonzero rotation angles are at least $2\pi/3$. This proves the claimed fundamental domain, allowing ties on its boundary.
+
+\subsection{2-Chart Zero-Inflation Icosahedral Facet Collar Theorem}
+
+\begin{theorem}[2-Chart Icosahedral Collar Covering Theorem]\label{thm:collar}
+Let $\tau_{\mathrm{hi}} > 0$. Every admissible pose $(r u, R) \in \R^3 \times \SO$ lying in the contact collar
+\[
+  r = (1 + \tau)\, r_c(u, R), \qquad \tau \in [0, \tau_{\mathrm{hi}}],
+\]
+is equivalent under $G_{\mathrm{sym}} \rtimes \langle \iota \rangle$ to a point in the image of at least one of the three pure-algebraic charts
+\begin{enumerate}
+  \item \textbf{\texttt{Chart\_FV}}: $(u_a, u_b, p, q, t_\psi, \tau) \in \mathcal{D}_{\mathrm{FV}} \times [0, \tau_{\mathrm{hi}}]$, where $u_a^2 + u_b^2 \le 14 - 6\sqrt{5}$, $0 \le q \le p \le 1$, and $t_\psi \in [-\tan(\pi/10), \tan(\pi/10)]$;
+  \item \textbf{\texttt{Chart\_EE\_pos} / \texttt{Chart\_EE\_neg}} ($\sigma = \pm 1$): $(u_a, u_b, s_\alpha, t_\theta, s_\phi, \tau) \in \mathcal{D}_{\mathrm{EE}} \times [0, \tau_{\mathrm{hi}}]$, where $u_a^2 + u_b^2 \le 14 - 6\sqrt{5}$, $0 \le s_\alpha \le s_\phi \le 1/\varphi$, and $t_\theta \in [0, 1]$.
+\end{enumerate}
+Every chart point satisfies $r_{\mathrm{chart}}\ge r_c(u,R)$. A box may be discarded from that chart if at every point it is proved that $r_{\mathrm{chart}}>2R_{\mathrm{out}}$ or that some $w'$ with $w'\cdot u>0$ has support quotient strictly less than $r_{\mathrm{chart}}$.
+\end{theorem}
+
+\begin{proof}
+Fix $(u,R)$ and choose an actual facet of $D+RD$ containing $r_c(u,R)u$. Its outward unit normal $w$ has $w\cdot u>0$ and attains \eqref{eq:rc}. If represented by a cross product, we normalize it. We bound the angle between $u$ and the unit separating normal $\hat{w} = w/\|w\|$. Since $h_D(\hat{w}) \ge r_{\mathrm{in}} = 1$, $h_D(R^T \hat{w}) \ge 1$, and $r_c(u, R) \le 2 R_{\mathrm{out}}$, we have
+\[
+  \hat{w} \cdot u = \frac{h_D(\hat{w}) + h_D(R^T \hat{w})}{r_c(u, R)} \ge \frac{2}{2 R_{\mathrm{out}}} = \frac{1}{R_{\mathrm{out}}}.
+\]
+Writing $u = (\hat{w} + u_a e_1 + u_b e_2)/\sqrt{1 + u_a^2 + u_b^2}$ in any orthonormal frame $[\hat{w}, e_1, e_2]$ gives $1/\sqrt{1+u_a^2+u_b^2} = \hat{w} \cdot u \ge 1/R_{\mathrm{out}}$, hence
+\[
+  u_a^2 + u_b^2 \le R_{\mathrm{out}}^2 - 1 = (15 - 6\sqrt{5}) - 1 = 14 - 6\sqrt{5}.
+\]
+The chosen facet is $F_D(w)+R F_D(R^T w)$, using $F_D$ for the exposed face. If one summand is two-dimensional, use its normal and any maximizing vertex of the other summand to compute the support value, even in a face--face or face--edge contact. Otherwise the two summands must be edges with nonparallel directions, since their sum is two-dimensional.
+
+\medskip
+\noindent\textbf{Case 1: Face--Vertex ($FV$) or Vertex--Face ($VF$).}
+If necessary, exchange the bodies and apply $(-I,-I)$, sending $(u,R,w)$ to $(R^Tu,R^T,R^Tw)$. Thus assume $w \in \pm M_6$ is a face normal of $D$ ($h_D(w) = 1$). Because the proper icosahedral group $I$ acts transitively on the $12$ faces of $D$ and on the $20$ vertices $V_{20}$ of $D$, there exist $g_1, g_2 \in I$ such that $g_1 w = n_0 := -m_1 = (0, 1, \varphi)/L$ and $g_2 v_{\mathrm{act}} = v_0 := \frac{L}{1+\varphi}(1,1,1)$ (where $v_{\mathrm{act}} \in V_{20}$ maximizes $v \cdot (R^T w)$). Replacing $(u, R)$ by $(g_1 u, g_1 R g_2^{-1}) \in G_{\mathrm{sym}} \cdot (u, R)$ places the active face at $n_0$ and a supporting vertex at $v_0$ in the second body frame.
+
+Take $(n_{v,1},n_{v,2},n_{v,3})=(-m_1,-m_3,-m_2)$ in this order. The normal cone of $D$ at $v_0$ is the positive hull $\operatorname{cone}(n_{v,1}, n_{v,2}, n_{v,3})$ of the three unit face normals incident to $v_0$, satisfying $n_{v,a} \cdot n_{v,b} = 1/\sqrt{5}$ ($a \ne b$) and $n_{v,a} \cdot v_0 = 1$. Hence $w_2 := R^T n_0 = (\alpha_1 n_{v,1} + \alpha_2 n_{v,2} + \alpha_3 n_{v,3})/\|\cdot\|$ with $\alpha_i \ge 0$, not all zero. The matched-determinant stabilizer $(\mathrm{Stab}_{\Ih}(n_0) \times \mathrm{Stab}_{\Ih}(v_0))^+$ has order $(10 \cdot 6)/2 = 30$: the $S_3 \cong \mathrm{Stab}_{\Ih}(v_0)$ factor permutes $(\alpha_1, \alpha_2, \alpha_3)$ arbitrarily (using a reflection in $\mathrm{Stab}_{\Ih}(n_0)$ whenever an odd permutation of $\alpha_i$ is needed, keeping $\det s_1 = \det s_2$), sorting $\alpha_1 \ge \alpha_2 \ge \alpha_3 \ge 0$. Dividing by $\alpha_1 > 0$ gives $p := \alpha_2/\alpha_1$, $q := \alpha_3/\alpha_1$ with $0 \le q \le p \le 1$, and
+\begin{align*}
+  \|n_{v,1} + p n_{v,2} + q n_{v,3}\| &= \sqrt{1 + p^2 + q^2 + \tfrac{2}{\sqrt{5}}(p + q + pq)}, \\
+  h_D(w_2) = v_0 \cdot w_2 &= \frac{1 + p + q}{\|n_{v,1} + p n_{v,2} + q n_{v,3}\|}.
+\end{align*}
+Set $Q_0=[n_0,e_1,n_0\times e_1]$ and $u=Q_0(1,u_a,u_b)^T/\sqrt{1+u_a^2+u_b^2}$.
+Write $U=[\hat v_0,y,\hat v_0\times y]$, where $\hat v_0=v_0/\|v_0\|$ and $y$ is the normalized projection of $n_0$ onto $\hat v_0^\perp$.
+For $v=U^Tw_2$ and $K=[e_1\times v]_\times$, set
+$A=U(I_3+K+K^2/(1+v_1))$. This maps $e_1$ to $w_2$ by the minimal rotation in the vertex frame, with $v_1=h_D(w_2)/R_{\mathrm{out}}\ge 1/R_{\mathrm{out}}>0$.
+Then $Q_0^TRA$ fixes $e_1$ and thus equals $R_x(-\psi)$ for some $\psi$.
+The remaining rotational freedom around $n_0$ is the $5$-fold cyclic subgroup $C_5 \subset \mathrm{Stab}_I(n_0)$, which shifts the twist angle $\psi \in (-\pi, \pi]$ in $R = Q_0 R_x(-\psi) A(p,q)^T$ by multiples of $2\pi/5$, reducing $\psi$ into $[-\pi/5, \pi/5]$, equivalently $t_\psi = \tan(\psi/2) \in [-\tan(\pi/10), \tan(\pi/10)]$. The resulting support quotient is
+\[
+  r_{\mathrm{FV}}(u_a, u_b, p, q) = \Bigl(1 + \frac{1 + p + q}{\sqrt{1 + p^2 + q^2 + \frac{2}{\sqrt{5}}(p + q + pq)}}\Bigr)\sqrt{1 + u_a^2 + u_b^2}.
+\]
+
+\medskip
+\noindent\textbf{Case 2: Edge--Edge ($EE$).}
+Use transitivity of proper rotations on the $30$ edges to map the two exposed edges, each in its own body frame, to the edge shared by the faces with normals $-m_1,m_4$. This edge is parallel to $e_1$ and its midpoint lies on the positive $e_3$ axis.
+Its normal cone has half-width $\alpha_0=\arctan(1/\varphi)$ about $e_3$ in the $(e_2,e_3)$-plane. Every diagonal sign change preserves $D$ by \eqref{eq:dod}.
+In this frame, write $w=R_x(\alpha)e_3$, $R^T w=R_x(-\phi)e_3$ and allow both angles to be signed.
+Then $R_x(-\alpha)R R_x(-\phi)$ fixes $e_3$, so $R=R_x(\alpha)R_z(\theta)R_x(\phi)$ for some $\theta$ modulo $2\pi$.
+If $|\alpha|>|\phi|$, exchange the bodies and apply $(-I,-I)$. This sends $(u,R,w)$ to $(R^Tu,R^T,R^Tw)$ and the angles to $(-\phi,-\theta,-\alpha)$.
+Now set $a=\operatorname{sgn}\alpha$, $b=\operatorname{sgn}\phi$, $s=\operatorname{sgn}(\sin\theta)$, taking zero to have sign $+1$. The frame matrices
+\[
+  L_*=\operatorname{diag}(sb,a,1),\qquad H_*=\operatorname{diag}(sa,b,1)
+\]
+preserve the chosen edge and both have determinant $sab$. Direct multiplication gives
+\[
+  L_*R H_*^T=R_x(|\alpha|)R_z(\theta')R_x(|\phi|),\qquad
+  (\cos\theta',\sin\theta')=(ab\cos\theta,|\sin\theta|).
+\]
+Thus $(u,w,R)\mapsto (L_*u,L_*w,L_*R H_*^T)$ gives $0\le\alpha\le\phi\le\alpha_0$ and $0\le\theta\le\pi$ after relabelling.
+For the resulting angles, $u=R_x(\alpha)(u_a,u_b,1)^T/\sqrt{1+u_a^2+u_b^2}$.
+Passing to pure algebraic half-angle/tangent coordinates $s_\alpha = \tan\alpha$, $s_\phi = \tan\phi \in [0, 1/\varphi]$ ($s_\alpha \le s_\phi$) and $t_\theta = \tan(\theta/2)$ on $[0, \pi/2]$ ($\sigma = +1$, \texttt{EE\_pos}) or $\cot(\theta/2)$ on $[\pi/2, \pi]$ ($\sigma = -1$, \texttt{EE\_neg}) with $t_\theta \in [0, 1]$ eliminates all trigonometric functions. Since the edge midpoint lies at distance $\sqrt{1 + 1/\varphi^2}$ from the origin along $e_3$, we have $h_D(\hat{w}) = \sqrt{1+1/\varphi^2}\cos\alpha$ and $h_D(R^T \hat{w}) = \sqrt{1+1/\varphi^2}\cos\phi$, giving the exact algebraic support quotient
+\[
+  r_{\mathrm{EE}}(u_a, u_b, s_\alpha, s_\phi) = \sqrt{1 + \frac{1}{\varphi^2}}\Bigl(\frac{1}{\sqrt{1 + s_\alpha^2}} + \frac{1}{\sqrt{1 + s_\phi^2}}\Bigr)\sqrt{1 + u_a^2 + u_b^2}.
+\]
+
+\medskip
+\noindent\textbf{Zero Overlap Leakage and Sound Pruning.}
+For any chart point the chosen unit direction $\hat w$ has $\hat w\cdot u>0$, so the infimum over \emph{all} directions in \eqref{eq:rc} gives $r_{\mathrm{chart}}\ge r_c$. This applies also at $\sin\theta=0$ where the two edge directions are parallel. Thus $r=(1+\tau)r_{\mathrm{chart}}\ge r_c$. For every pose in the stated collar the facet construction above gives at least one representation with $r_{\mathrm{chart}}=r_c$. The strict pruning tests imply $r_{\mathrm{chart}}>r_c$, so they can never discard such a representation. No claim is needed that each inactive chart point lies within the true collar.
+\end{proof}
+
+\subsection{Zero-Gap Seam Between Collar, Finite Bulk Slabs, and Infinite Tail}
+
+We combine the collar and bulk certifications with bulk inflation parameter $\varepsilon_{\mathrm{bulk}} = 1/50 = 0.02$:
+\begin{enumerate}
+  \item The three collar charts certify $P((1+\tau) r_c(u, R) u, R) < 0$ for all $\tau \in [0, \tau_{\mathrm{hi}}]$ with $\tau_{\mathrm{hi}} = \texttt{0x1.47d805e5f30e8p-6}\ge 0.020010 > 1/50$.
+  \item The $19$ finite bulk slabs certify $P(r u, R) < 0$ on $C_{\Ih} \times V_I \times [r_{\mathrm{lo}}, 8]$ except on boxes rigorously proved to lie wholly inside $(1 + \varepsilon_{\mathrm{bulk}})\operatorname{int}(D + RD)$ (i.e., $r < (1 + 1/50)\, r_c(u, R)$), starting at
+  \begin{align*}
+    r_{\mathrm{lo}} &= \texttt{0x1.04fdf3b645a1cp+1} < 2.039 \\
+    &< 2\Bigl(1 + \frac{1}{50}\Bigr) = 2.040 \le \Bigl(1 + \frac{1}{50}\Bigr) r_c(u, R).
+  \end{align*}
+  Thus every point with $r \ge (1 + 1/50) r_c(u, R)$ satisfies $r \ge 2.040 > r_{\mathrm{lo}}$, and every point with $r_c(u, R) \le r < (1 + 1/50) r_c(u, R)$ has $\tau = r/r_c - 1 \in [0, 1/50) \subset [0, \tau_{\mathrm{hi}}]$, covered by the collar with overlap margin $10^{-5}$ in $\tau$.
+  \item Adjacent finite slabs share exact IEEE-754 hex endpoints (or overlap by $1$ ULP) from $r_{\mathrm{lo}}$ to $r = 8 = \texttt{0x1p+3}$.
+  \item Put $\rho=1/r$ on the infinite tail. The polynomial extension of $\rho^{26}P(\rho^{-1}u,R)$ is certified negative on $0\le\rho\le 1/8$, with $(1/8)\cdot 8=1$ exactly.
+\end{enumerate}
+Hence $P(x, R) < 0$ (and by \eqref{eq:factorization}, $f(x, R) < 0$) holds for ALL $(x, R) \in \SE$ with $x \notin \operatorname{int}(D + RD)$, establishing Theorem~\ref{thm:main}.
+
+\section{Higham-\texorpdfstring{$\gamma_n^{\mathrm{dir}}$}{gamma(n)} Round-Off Lemma and Verification Architecture}
+
+Both C++ certifiers (\nolinkurl{certify_102c_bulk_cm3_fast.cpp} and \nolinkurl{certify_102c_collar_fast.cpp}) execute in IEEE-754 binary64 (\texttt{FLT\_EVAL\_METHOD == 0}) with hardware \texttt{FE\_UPWARD} directed rounding, \texttt{-frounding-math -ffp-contract=off}, zero FMA instructions (independently audited via disassembly in \nolinkurl{audit_fma.py}), and Full-CM3 degree-$4$ Chebyshev folding of degree-$4$ Taylor model products.
+
+\begin{lemma}[Directed rounding for the archived coefficient routines]\label{lem:higham}
+Assume the indicated binary64 rounding mode on each worker, gradual underflow, correctly rounded square root, no reassociation or contraction, and finite operations without overflow, invalid operation or division by zero. For the two archived tables the coefficient rounding budgets cover the retained polynomial arithmetic and the quartic projections, on normalized boxes $|x_i|\le1$.
+\end{lemma}
+
+\begin{proof}
+Put $u=2^{-52}$, $\eta=2^{-1074}$ and $\gamma_n=nu/(1-nu)$. Each relevant elementary result $z$ is stored as $z(1+\delta)+e$ with $|\delta|\le u$, $|e|\le\eta$. Expand a sum of products along its computation paths. If each path includes at most $n$ roundings, the relative perturbation factors on each summand differ from unity by at most $\gamma_n$ by Lemma~3.1 of~\cite{Higham}. Thus the absolute error is charged to the sum of absolute contributions \emph{before} cancellation, including multiplicities. We bound additive errors separately below. Each block takes the stored coefficients as its inputs and propagates incoming remainders by outward arithmetic.
+
+For a quartic array $w$ already rounded from $v$, charge $\|w-v\|_1$ on the unit box before projecting $w$. In the patterns $4,31,22,211,1111$, the Chebyshev identities give residual weights $1/8,1/4,1/4,1/2,1$ on $|w|$, accumulated upwards. The sums of absolute retained weights are $9/8,3/4,5/4,1/2,0$. In five variables the constant receives at most $5+10=15$ nonzero updates, each quadratic at most five. Zero weights are exact. Including multiplication by a weight costs at most 16 further roundings. If $M$ bounds the absolute pre-cancellation quartic contributions, formation and subsequent projection together cost at most
+\[
+  G(n)M,\qquad G(n)=\gamma_n+\tfrac54\gamma_{16}(1+\gamma_n).
+\]
+Already stored lower degrees need only $\gamma_{15}$ times their absolute mass for the fold itself.
+
+\emph{Global quartic accumulation.}
+The two tables give multiplicities $(6,6,7,7,8,5,6,6,6,3,3)$ for $q=1,\ldots,11$ after expanding pairs with $pq>0$. Each active $q$ is contracted once per axis $j=1,\ldots,6$. For a fixed quartic monomial there are at most four choices of the isolated variable in the linear--cubic loop, each adding a sum of two products, and six ordered quadratic splits. Thus \texttt{A0\_d4} uses at most $66\cdot10=660$ successive updates per coefficient. With the initial multiplication and pairwise addition, $G(662)<1.52\cdot10^{-13}$. The actual allowance is $3\cdot10^{-13}$ times the upward sum of $a_1 b_3+a_3 b_1+a_2 b_2$ over these contractions, where subscripts denote homogeneous coefficient one-norms. The final \texttt{add5} before projection covers its own addition and the subsequent rounding of the lower degrees since $\gamma_{17}<4\cdot10^{-15}<10^{-14}$.
+
+\emph{Other coefficient blocks.}
+For a product each coefficient through degree three has at most eight ordered decompositions. A quartic has at most $4+6+4=14$. The cached sums over six axes therefore need at most $6\cdot14+2\le90$ roundings per path, including the first products. The bulk cache uses scale one. Doubling a coefficient in a square is exact. The same count covers the individual product routines, with $G(90)<2.45\cdot10^{-14}$ against multipliers at least $10^{-13}$. For a scaled \texttt{W} array at most eight terms enter, giving $G(9)<6.45\cdot10^{-15}$ against at least $2\cdot10^{-14}$. This covers both the quartic part and the lower degrees from the same contraction, charged to their respective absolute masses. For interval scales the stored midpoint lies within the representable endpoints by monotonicity of the rounded sum and halving. Its distance to either endpoint is bounded upwards and charged separately. Single additions and scalings take at most two roundings against $10^{-14}$.
+
+In the bulk final accumulator there are $9+6+4=19$ angular--radial calls. A coefficient gets at most seven updates per call (one direct, one linear--cubic and at most five cubic--linear for a mixed angular--radial quadratic, or at most five fold terms besides the direct term for the constant and radial square). Charge a rounded quartic product before projection as above and its subsequent paths with retained weight at most $5/4$. The cost is at most $(\gamma_1+\tfrac54\gamma_{135})$ times the sum of the initial radial mass and the product masses, below $4\cdot10^{-14}$ times the running bound in the final call, allowed $3\cdot10^{-13}$. In the collar updates that use the \emph{new} destination norm, let $E$ be the local error, $B$ that norm and $P$ the product mass. The old norm is at most $B+P+E$. With at most eight retained products per coefficient and no fold in these updates, $E\le\gamma_{10}(B+2P+E)$ apart from additive errors. Even after division by $1-\gamma_{10}$ the factor on $B+P$ is below $5\cdot10^{-15}$ against at least $2\cdot10^{-13}$.
+
+Within each such block the possible additive errors enter at products or sums, followed by additions and at most the fold with total retained weight $5/4$. The source doublings and unit scales are exact. A loose bound is $10^6$ scalar operations per block (even 66 five-variable products of $56^2$ coefficient pairs with one multiply and one addition per pair, plus the paired additions and projections, fit this count). The propagated additive error including the absorption above is below $4\cdot10^6\eta<10^{-290}$. The floors $10^{-290},10^{-285},10^{-280}$ are charged within these blocks, including the accompanying scaled or product update for a separately budgeted quartic array. A zero scale with skipped update contributes exactly zero. Truncation, incoming remainders, interval endpoints, and the outward summation of all allowances are handled separately by the directed interval operations.
+\end{proof}
+
+In the bulk pruner, \texttt{std::exp} occurs only in a candidate heuristic. The strict tests in \texttt{test\_y\_tm1} enclose all twelve absolute face projections of $y$ and $R^T(y-x)$ over the box with the outward \texttt{M6\_IV} data. Different candidate choices may alter the search tree.
+
+\subsection{Lean 4 Formal Verification Scope and Trust Boundary}
+
+The Lean~4 package \texttt{lean/} (\texttt{leanprover/lean4:v4.33.1}, \texttt{warningAsError = true}, zero \texttt{sorry}, verified by \texttt{lake build}, \texttt{check\_axioms.lean}, and \texttt{lake env leanchecker Tao102cV2}) formally certifies in the Lean kernel (standard axioms only: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}):
+\begin{enumerate}
+  \item Exact Bareiss/$LDL^T$ strict positive definiteness of all $6$ PSD witness blocks ($101/101$ pivots $> 0$, for all rational vectors $v \in \Q^{n_b}$, via \texttt{checkBareissPD\_scaled\_sound});
+  \item Exact rational arithmetic over the imported Gram tables ($f_0 > 0$, $\lambda > 0$, computed from exact-$\Q$ Stein contractions in \nolinkurl{verify_102c_sub937_full.py}), the algebraic dodecahedron volume inequality $(13000 - V_{\mathrm{hi}}^2)^2 \le 5\cdot 5800^2$, the rational Machin $\pi^{3/2}$ lower-bound inequality, exact match to JSON \texttt{eff\_hi\_Q}, and the headline ceiling $\le 936902555/10^9 < 937249/10^6$;
+  \item Exact algebraic enclosures of \texttt{PHI\_IV}, \texttt{INV\_PHI\_IV}, \texttt{TAN\_PI10\_IV}, \texttt{T\_I\_HI}, \texttt{A\_MAX\_HI}, \texttt{B\_MAX\_HI}, and the inner bulk-collar overlap seam $2039/1000 < 2(1+1/50)$;
+  \item Exact coefficient-wise $\Z[\sqrt{5}][x_1, x_2, x_3]$ proof of $F_2 = F_4 = F_8 = 0$, unit-norm/dot-product identities of $M_6$, and a single-pose $\Z[\sqrt{5}]$ check of all $45$ syzygy relations (while \nolinkurl{prove_syzygy_60_m12_exact.py} symbolically proves all $45$ identities over all poses with zero sampling).
+\end{enumerate}
+
+The remaining trust boundary outside the Lean kernel consists of: (i)~the Oliveira Filho--Vallentin theorem (Theorem~\ref{thm:ov}~\cite{OV19}) and the real-analytic identification of the rational Machin and $\vol(D)^2$ inequalities with $\pi^{3/2}$ and $\vol(D)$; (ii)~the exact-$\Q$ Python Stein contraction and header-versus-JSON enclosure verifier (\nolinkurl{verify_102c_sub937_full.py}, cross-checked to relative error below $10^{-20}$ across $12$ poses by independent $45$-digit $15^3$ Gauss--Hermite quadrature in \nolinkurl{verify_quadrature_crosscheck.py}) and the symbolic $105 \to 60$ syzygy prover (\nolinkurl{prove_syzygy_60_m12_exact.py}); (iii)~the 2-chart covering geometry (Theorem~\ref{thm:collar}, proved above and empirically audited by \nolinkurl{verify_102c_2chart_collar_exact.py}); and (iv)~the C++ compilers and zero-FMA interval branch-and-bound engines (guarded by disassembly FMA auditing, FIPS-180-4 runtime \texttt{bin\_sha256} provenance binding, startup TM mutation guards \texttt{E1/M1/M2/M3/M5/M8/REF}, and $48$ adversarial negative controls in \nolinkurl{test_negative_controls.py}).
+
+\section{Certification Breakdown (23 Independent Runs)}
+
+Table~\ref{tab:runs} records the complete hardened $23$-run partition covering the entire admissible space $\{(x, R) : x \notin \operatorname{int}(D + RD)\}$: $3$ zero-inflation collar charts ($\tau \in [0, 0.02001]$, $1152/1152$ roots each), $19$ finite bulk slabs ($r \in [2.039, 8.000]$, $576/576$ roots each), and $1$ reciprocal infinite tail ($\rho = 1/r \in [0, 1/8]$, $576/576$ roots), totaling $1{,}506{,}621{,}595$ branch-and-bound nodes ($60{,}564.8\text{ s}$ / $16.82\text{ h}$ cumulative compute time across three Apple Silicon machines, $\approx 6.1\text{ h}$ wall clock) with $\texttt{uncert} = 0$, $\texttt{tree\_ok} = 1$, and exact \texttt{hdr\_sha256}/\texttt{src\_sha256}/\texttt{bin\_sha256} provenance binding on every run.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Complete hardened $23$-run zero-gap certification replay for $\delta_{\mathrm{pack}}(D) \le 0.936902555$ ($\varepsilon = 0$, zero-FMA hardware \texttt{FE\_UPWARD}, runtime FIPS-180-4 \texttt{bin\_sha256} provenance audited in Gate~5).}
+\label{tab:runs}
+\begin{tabular}{@{}llrrrrc@{}}
+\toprule
+Run & Domain (exact hex in logs) & Roots & Nodes & maxD & Wall & Status \\
+\midrule
+\texttt{collar\_FV} & Chart\_FV, $\tau \in [0, 0.02001]$ & 1152/1152 & 46,861,538 & 44 & 2,538.6s & PASS \\
+\texttt{collar\_EE\_pos} & Chart\_EE ($\cos\theta \ge 0$), $\tau \in [0, 0.02001]$ & 1152/1152 & 39,072,932 & 48 & 2,036.4s & PASS \\
+\texttt{collar\_EE\_neg} & Chart\_EE ($\cos\theta \le 0$), $\tau \in [0, 0.02001]$ & 1152/1152 & 38,989,920 & 48 & 2,034.8s & PASS \\
+\midrule
+\texttt{slab0\_2039\_230} & $r \in [2.039, 2.300]$ & 576/576 & 11,192,051 & 26 & 789.3s & PASS \\
+\texttt{slab1\_230\_245} & $r \in [2.300, 2.450]$ & 576/576 & 16,418,642 & 23 & 1,519.7s & PASS \\
+\texttt{slab2\_245\_260} & $r \in [2.450, 2.600]$ & 576/576 & 9,938,309 & 21 & 947.0s & PASS \\
+\texttt{slab3a\_260\_290} & $r \in [2.600, 2.900]$ & 576/576 & 18,881,497 & 20 & 600.6s & PASS \\
+\texttt{slab3b\_290\_320} & $r \in [2.900, 3.200]$ & 576/576 & 39,352,487 & 27 & 1,244.7s & PASS \\
+\texttt{slab4a\_320\_345} & $r \in [3.200, 3.450]$ & 576/576 & 65,947,149 & 28 & 2,085.0s & PASS \\
+\texttt{slab4b\_345\_370} & $r \in [3.450, 3.700]$ & 576/576 & 84,018,630 & 27 & 2,676.8s & PASS \\
+\texttt{slab5a\_370\_400} & $r \in [3.700, 4.000]$ & 576/576 & 199,232,443 & 27 & 6,341.4s & PASS \\
+\texttt{slab5b\_400\_430} & $r \in [4.000, 4.300]$ & 576/576 & 90,063,768 & 24 & 2,853.9s & PASS \\
+\texttt{slab6a\_430\_465} & $r \in [4.300, 4.650]$ & 576/576 & 40,426,923 & 22 & 1,275.8s & PASS \\
+\texttt{slab6b\_465\_500} & $r \in [4.650, 5.000]$ & 576/576 & 48,848,342 & 28 & 1,543.7s & PASS \\
+\texttt{slab7a\_500\_528} & $r \in [5.000, 5.280]$ & 576/576 & 57,723,286 & 30 & 3,272.3s & PASS \\
+\texttt{slab7b\_528\_556} & $r \in [5.280, 5.560]$ & 576/576 & 40,240,200 & 30 & 1,275.9s & PASS \\
+\texttt{slab7c\_556\_590} & $r \in [5.560, 5.900]$ & 576/576 & 80,897,202 & 27 & 4,543.0s & PASS \\
+\texttt{slab7d\_590\_625} & $r \in [5.900, 6.250]$ & 576/576 & 161,763,314 & 28 & 10,066.7s & PASS \\
+\texttt{slab8a\_625\_6625} & $r \in [6.250, 6.625]$ & 576/576 & 129,009,772 & 27 & 4,081.7s & PASS \\
+\texttt{slab8b\_6625\_700} & $r \in [6.625, 7.000]$ & 576/576 & 79,104,645 & 23 & 2,501.3s & PASS \\
+\texttt{slab8c\_700\_750} & $r \in [7.000, 7.500]$ & 576/576 & 70,323,935 & 21 & 2,228.9s & PASS \\
+\texttt{slab8d\_750\_800} & $r \in [7.500, 8.000]$ & 576/576 & 55,986,344 & 20 & 1,773.9s & PASS \\
+\texttt{tail\_800} & $\rho = 1/r \in [0, 1/8]$ ($r \in [8, \infty)$) & 576/576 & 82,328,266 & 22 & 2,333.4s & PASS \\
+\midrule
+\textbf{Total (23 runs)} & \textbf{All admissible $(x, R) \in \SE$} & \textbf{100\%} & \textbf{1,506,621,595} & \textbf{48} & \textbf{60,564.8s} & \textbf{23/23 PASS} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Code, Data Availability, and Platform Verification Scope.}
+Lean~4 (\texttt{v4.33.1}) formally verifies the algebraic core described in Section~5.1. The archived $23$-run interval branch-and-bound logs in \texttt{logs/} were produced on Apple Silicon (\texttt{arm64}) and audited on Linux \texttt{x86\_64} via Gate~5 transcript verification together with a full Linux \texttt{slab0} replay and $9$ GCC/Clang spot checks; we do not claim a full fresh Linux recomputation of all $23$ interval trees or cross-platform byte-identical PDF binaries between macOS and Linux.
+{\raggedright
+\begin{itemize}
+  \item Verification archive (\texttt{v2.0.0}): \nolinkurl{tao_102c_v2_0_0_verification.zip}
+  \item Zenodo DOI: \url{https://doi.org/10.5281/zenodo.25448104} (Concept DOI \url{https://doi.org/10.5281/zenodo.25345642}; supersedes \texttt{v1.0.0}~\cite{HouC})
+  \item GitHub repository: \url{https://github.com/joangorting/ainders-dodecahedron-packing-102c} (tag \texttt{v2.0.0})
+\end{itemize}
+}
+
+\paragraph{Author and AI Assistance Disclosure.}
+This work was directed and authored by Anders Houlberg (Ainders Math Lab, Copenhagen, Denmark), with AI-assisted coding, formalization, and verification support across the optimization, Lean~4, C++, and manuscript preparation workflows. Every mathematical claim rests solely on the self-contained proofs in this manuscript together with the independently reproducible exact symbolic checks, Lean~4 kernel verification, and zero-FMA interval arithmetic certifiers.
+
+\clearpage
+\raggedright
+\begin{thebibliography}{9}
+\bibitem{BH00} U.~Betke and M.~Henk, \emph{Densest lattice packings of 3-polytopes}, Comput.\ Geom.\ \textbf{16} (2000), 157--186.
+\bibitem{CE03} H.~Cohn and N.~Elkies, \emph{New upper bounds on sphere packings I}, Ann.\ of Math.\ \textbf{157} (2003), 689--714.
+\bibitem{Higham} N.~J.~Higham, \emph{Accuracy and Stability of Numerical Algorithms}, 2nd ed., SIAM, 2002.
+\bibitem{OV19} F.~M.~de Oliveira Filho and F.~Vallentin, \emph{Computing upper bounds for the packing density of congruent copies of a convex body}, in \emph{New Trends in Intuitive Geometry}, Bolyai Soc.\ Math.\ Stud.\ \textbf{27} (2018), 155--188.
+\url{https://doi.org/10.1007/978-3-662-57413-3_7}.
+\bibitem{TJ09} S.~Torquato and Y.~Jiao, \emph{Dense packings of the Platonic and Archimedean solids}, Nature \textbf{460} (2009), 876--879.
+\bibitem{HouC} A.~Houlberg, \emph{A certified multi-spin $\SE$ harmonic-analysis upper bound for congruent packings of regular dodecahedra in $\R^3$}, 2026, \texttt{v1.0.0}. \url{https://doi.org/10.5281/zenodo.25345643}.
+\bibitem{Xiang26} C.~Xiang, \emph{A Certified $\SE$ Harmonic-Analysis Upper Bound for Congruent Packings of Regular Dodecahedra in $\R^3$}, 2026.
+\url{https://aixiv.online/abs/2612.04086}. Code and certificates under the MIT license at
+\url{https://github.com/xccElephant/dodecahedron-packing-bounds} (\texttt{v1.0.0}).
+\end{thebibliography}
+
+\end{document}

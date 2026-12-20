@@ -1,103 +1,89 @@
-# Certified Multi-Spin $\mathrm{SE}(3)$ Upper Bound for Congruent Packings of Regular Dodecahedra (`Tao 102c` — `v1.0.0`)
+# Tao Constant 102c v2.0.0 — Regular Dodecahedra Congruent Packing Bound (`delta <= 0.936902555` at `eps = 0`)
 
-- **Author:** Anders Houlberg (`ORCID: 0009-0001-5943-3957`, `anders@ainders.dk`, Ainders Math Lab, Copenhagen)
-- **Release:** `v1.0.0` (17 December 2026)
-- **Zenodo Version DOI:** https://doi.org/10.5281/zenodo.25345643
-- **GitHub Repository:** https://github.com/joangorting/ainders-dodecahedron-packing-102c
-- **Verification Archive:** `tao_102c_v1_0_0_verification.zip`
-- **Licensing:** Code, certificates, and Lean 4.34.1 formalizations under MIT (`LICENSE`, preserving Chucheng Xiang's MIT License on adapted `proof_s28_s5` code from `xccElephant/dodecahedron-packing-bounds` `@8ee13e8`); manuscript text and tables under CC BY 4.0.
+- **Author:** Anders Houlberg (`ORCID: 0009-0001-5943-3957`, Ainders Math Lab, Copenhagen)
+- **Release:** `v2.0.0` (20 December 2026)
+- **Zenodo Version DOI:** https://doi.org/10.5281/zenodo.25448104 (Concept DOI: https://doi.org/10.5281/zenodo.25345642; supersedes `v1.0.0` at https://doi.org/10.5281/zenodo.25345643)
+- **GitHub Repository & Tag:** https://github.com/joangorting/ainders-dodecahedron-packing-102c (`v2.0.0`)
+- **Verification Archive:** `tao_102c_v2_0_0_verification.zip`
 
-This release presents a computer-assisted upper bound for arbitrary congruent packings of regular dodecahedra $D \subset \mathbb{R}^3$ (allowing arbitrary translations and independent rotations in $\mathrm{SO}(3)$).
+This package combines a paper proof, a Lean 4 verification of its algebraic core, and an external interval computation for the sign condition. The claimed upper bound is
 
-**Headline Certified Bound:**
-$$\delta_{\max}(D) < 0.954935584 \qquad \bigl(\text{exact raw upper bound } R < 0.94075360563,\quad \varepsilon = \tfrac{1}{200}\bigr)$$
+$$\delta_{\mathrm{pack}}(D) \le 0.936902555 \qquad (\text{exact rational ceiling } 0.9369025543970106\ldots,\ \varepsilon = 0)$$
 
-- **Exact volume:** $\operatorname{vol}(D) = \sqrt{13000 - 5800\sqrt{5}} = 5.550291028515510269\ldots$ (certificate uses conservative rational upper bound $V_+ = 5.550291401190665$).
-- **Exact dilation arithmetic:** $R \cdot (201/200)^3 = 0.954935583823894544\ldots < 0.954935584$.
-- **Comparison:** Improves the current merged `teorth/optimizationproblems` `102c` table entry `0.974381684617*` (Devin Wright / `d3lefts`, `[NW2026-102c]`, PR `#1028`, merged 17 Dec 2026, commit `8e319f4f`) by `0.019446100617` (`1.945` percentage points), Xiang's starred bound (`0.974382123*`, [aiXiv:2612.04086](https://aixiv.online/html/2612.04086v1)) by `0.019446539`, and the classical unstarred Torquato–Jiao spherical-envelope bound (`0.9811621059555... < 0.981162106`), bringing cumulative gap closure toward the Betke–Henk optimal lattice density $(5+\sqrt{5})/8 \approx 0.904508497$ to `> 34.2%` (`25.37` percentage points in this new step alone, `~2.87x` Xiang's `8.84%` step). Under the Tao registry policy, newly submitted bounds carry a provisional asterisk until confirmed by an independent human reviewer.
+for congruent ($\mathrm{SE}(3)$) packings of regular dodecahedra $D \subset \mathbb{R}^3$.
 
-**Release provenance (`RC3 -> v1.0.0`):** Relative to the frozen, independently audited RC3 verification archive (`tao_102c_rc3_verification.zip`, SHA-256 `e70053160371e073bab05dc14b30999fbb9dc2c843f2b17059d5f36528ca8de8`), `v1.0.0` applies only a bounded identifier update inserting the Zenodo DOI, GitHub repository URL, and `v1.0.0` release metadata into `paper/main.tex` and `README.md`, with `paper/main.pdf` deterministically rebuilt and `SHA256SUMS.txt` regenerated. All 32 locked RC2/RC3 files (`cert_102c_record.json`, `cert_102c_turbo_sub955.h`, `certify_102c_tm3.cpp`, `verify_exact_102c_record.py`, `verify_shards_102c.py`, `paper/references.bib`, `LICENSE`, all 11 files in `lean_bundle/`, and all 14 files in `logs_sub955/`) plus `audit_fma.py` and `compare_slabs.py` (34/34 files) remain 100% SHA-256 byte-identical to RC3.
+## Headline Comparison
 
-**Verification scope & cross-machine replay boundary:**
-- **Lean 4.34.1 (`lean_bundle/`):** Certifies all-spin harmonicity and Bombieri reproducing identities over $\mathbb{Q}^3$, exact-$\mathbb{Q}$ Bareiss/$LDL^\top$ soundness and strict positivity of all 46/46 embedded witness pivots, exact binomial slab re-centering, exact $\mathbb{Q}(\sqrt{5})$ dot-product identities on unnormalized icosahedral axes, integer enclosures for $V_+$ and $P_-^2 < \pi_-^3$, and the conditional rational arithmetic wrapper (zero Mathlib, zero `sorry`, zero `native_decide`, standard core axioms only). Embedded literals are linked externally to JSON; the real-axis density extension, $\operatorname{vol}(D)^2$, Machin $\pi_- < \pi$, and the real packing inequality lie outside Lean.
-- **Standalone Python 3 exact verification (`verify_exact_102c_record.py`, `verify_shards_102c.py`):** Independently recomputes all 558 exact Stein contractions into 62 angular groups, 46/46 exact $LDL^\top$ pivots, exact $\mathbb{Q}(\sqrt{5})$ domain-covering constants, all $744 + 12{,}834$ outward-rounded intervals, zero-ULP-gap IEEE-754 hex slab chaining, exact binary-tree identities, and live SHA-256 provenance binding.
-- **C++17 zero-FMA `FE_UPWARD` interval arithmetic (`certify_102c_tm3.cpp`, `logs_sub955/`):** Certifies $P(x,R) \le 0$ across all 10/10 slabs covering $[2.0099,\infty) \times \mathcal{C}_{I_h} \times V_I$ (`624,151,110` visited nodes excluding domain rejections, `320,358,069` terminal boxes, `uncert = 0`, `FMA_CNT = 0`). The complete 10/10 production run (`624,151,110` nodes) was executed on Machine #1 (Apple Silicon ARM64 Mac Studio, Apple Clang 21.0.0); the 4 heaviest slabs (slabs 0, 4, 5, 6 = `577,290,522` nodes, 92.5% of total) were independently replayed with bit-exact counter agreement on Machine #2 (Primary Apple Silicon Mac Studio); and an independent external Linux x86-64 GCC 14.2.0 (`-mno-fma`, 0 FMA, 973 FP muls) audit spot-replayed slabs 2 and 8 (`5,988,700` nodes) with exact counter agreement. No claim is made of a full Linux re-run of all 624M nodes.
-- **Pen-and-paper proofs (`paper/main.pdf`):** Prove the symmetrized $\mathrm{SE}(3)$ Cohn–Elkies inequality, the polynomial density extension of the harmonic kernel from $\mathbb{Q}^3$ to real axes and rotations, the closed fundamental-domain cover, and the floating-point rounding budget.
+| Result | Upper / Lower Bound | Scope | Certified |
+|---|---:|---|---|
+| Torquato & Jiao (2009) | `<= 0.981162106` | Congruent ($\mathrm{SE}(3)$, asymptotic) | Yes |
+| Xiang (2026) | `<= 0.974382123` | Congruent ($\mathrm{SE}(3)$, $\varepsilon > 0$) | Yes |
+| Houlberg `v1.0.0` (2026) | `<= 0.954935584` | Congruent ($\mathrm{SE}(3)$, $\varepsilon > 0$) | Yes |
+| Xiang (2026, effective SDP) | `~ 0.937249` | Congruent ($\mathrm{SE}(3)$, uncertified) | No |
+| **This work (`102c v2.0.0`)** | **`<= 0.936902555`** | **Congruent ($\mathrm{SE}(3)$, $\varepsilon = 0$)** | **Yes** |
+| Betke & Henk (2000) lattice | `>= 0.904508497` | Translative lattice lower bound | Exact |
+
+## Quick Start (Cold Reproduction)
+
+The archived 23-run interval certification ran on Apple Silicon (`arm64`). Independent Linux `x86_64` verification verified the Lean 4 algebraic core, audited all 23 archived transcripts via Gate 5 (`logs/`), and checked selected regions via a full Linux `slab0` replay and 9 GCC/Clang spot checks; a log audit checks transcript consistency and provenance and is distinct from recomputing all 23 interval trees on Linux. Local Tectonic PDF builds are reproducible on each platform, without claiming byte-identical PDFs across macOS and Linux.
+
+**Release provenance (`RC3 -> v2.0.0`):** Relative to the frozen, externally audited RC3 archive (`tao_102c_v2_rc3_verification.zip`, SHA-256 `68aa6e1aea9f0bedbe0261c16c230bc49e4d8708c2a081f24cb01ae9c008d2f2`), `v2.0.0` updates only release metadata (`README.md`, `paper/tao_102c_v2_dodecahedra.tex`, and the `v2.0.0` status label in `verify_all.py`), rebuilds `paper/tao_102c_v2_dodecahedra.pdf`, and regenerates `SHA256SUMS.txt`. All 53 remaining files (every `lean/` source, all 29 `logs/` files, both C++ certifiers, both headers, both JSON witnesses, `Makefile`, `LICENSE`, and all verifier/audit/negative-control scripts) remain 100% SHA-256 byte-identical to RC3.
+
+To audit the shipped evidence from a clean Linux extraction, run `sha256sum -c SHA256SUMS.txt`, `make clean` and `SYM_PY=python3 make verify-all`. This includes Gate 5 on `logs/`. The following commands show individual steps, including Lean, typesetting and an optional full replay.
+
+```bash
+# 1. Build zero-FMA binaries (compile-time mandatory SHA-256 provenance) + disassembly FMA audit
+make all
+
+# 2. Pure Python stdlib Exact-Q verifier (Gates 1-4c: 101/101 LDL^T, Machin pi^3, Vol(D),
+#    105-group JSON check, strict full-file canonical header grammar, ALL header & collar constants)
+python3 -I verify_102c_sub937_full.py \
+  cert_102c_m12_60grp_sealed_v4.json \
+  syzygy_60_m12_exact.json \
+  cert_102c_m12_60grp_sealed_v4_d0.h \
+  cert_102c_m12_60grp_sealed_v4_bulk02.h
+
+# 3. Zero-sampling symbolic 105->60 syzygy proof (requires sympy)
+SYM_PY=python3 make verify-syzygy
+
+# 4. Pure stdlib 2-chart collar coverage & zero-overlap-leakage companion audit
+make verify-coverage
+
+# 5. Independent 45-digit 15^3 Gauss-Hermite quadrature cross-check (requires mpmath)
+SYM_PY=python3 make verify-quadrature
+
+# 6. Full adversarial negative-control & C++ mutation suite (48 fail-closed)
+make test-neg
+
+# 7. Lean 4 kernel verification (leanprover/lean4:v4.33.1, 0 sorry, standard axioms, leanchecker)
+make lean
+
+# 8. Build referee-grade manuscript PDF (requires tectonic)
+make paper
+
+# 9. Optional full 23-run zero-inflation certification replay (~120.1 core-hours across 23 runs)
+# Leave LOGDIR unset to create a fresh replay directory, or specify a new path.
+THREADS=8 bash run_full_cert_102c_v2.sh
+```
+
+The archived C++ introductory comments do not bound the full global quartic accumulation. For `A0_d4`, use Lemma 5.1, with 660 updates and at most 662 rounding stages before projection. Its combined multiplier is below 1.52 × 10⁻¹³, covered by the existing 3 × 10⁻¹³ allowance. The margin here is about 1.98×.
 
 ## Contents
 
-- `paper/main.tex`, `paper/references.bib`, `paper/main.pdf`: Self-contained manuscript compiled via Tectonic 0.17.0 with 0 diagnostics and byte-identical repeat builds in the reference macOS environment (`TZ=UTC SOURCE_DATE_EPOCH=1797508800`).
-- `lean_bundle/`: **Pure-`Init` Lean 4.34.1 formalization (`Tao102c`)** — zero Mathlib dependency, zero `sorry`, zero `native_decide`, `-DwarningAsError=true`, `lake env leanchecker -v --fresh Tao102c` PASS, standard core axioms only:
-  - `Tao102c/RatUtil.lean`: Exact rational arithmetic, finite sums, powers, factorials, binomial coefficients, rational 3D vectors/matrices.
-  - `Tao102c/LegendreKernel.lean`: All-spin harmonicity and Bombieri reproducing kernel over rational coordinates (`ℚ^3`, covering rational unit families such as `O_h` `E_3`; extension to real unit axes such as `I_h` `M_6` and real rotations `SO(3)` is proved on paper by polynomial density in Section 3).
-  - `Tao102c/ExactLDLT.lean`: General exact-`ℚ` `LDL^T` positive-definiteness theorems and soundness proof of the pure-kernel exact-integer Bareiss checker.
-  - `Tao102c/SlabRecenter.lean`: Exact binomial re-centering identity `recenterEvenPolyQ_eval_eq` for all degrees $M$.
-  - `Tao102c/SymmetryAndGeometry.lean`: Exact `ℚ(√5)` dot-product checks on unnormalized icosahedral axes (`(m_i · m_j)^2 = 1/5`), orthonormal octahedral axes, arithmetic products for group orders (`120 × 60 = 7200`, `2 × 48 × 24 = 2304`), and pure-integer squaring checks for `13000 - 5800√5 < V_+^2` and `pi32_lo^2 < pi_lo^3`.
-  - `Tao102c/Cert102c.lean`: Embeds the exact integer witness blocks `W_int` (`DEN = 10^28`) and precomputed exact Stein Gram matrices (`D_G = 896,000`) and `v0_S0` (externally linked to `cert_102c_record.json`), certifies all `46/46` rational pivots strictly positive inside the Lean kernel, checks exact rational bounds and improvement inequalities, and provides the rational arithmetic wrapper `tao_102c_conditional_packing_bound`.
-  - `check_axioms.lean`: Standalone `#print axioms` audit script for all 26 core theorems.
-- `cert_102c_record.json`: Immutable exact rational witness (`DEN = 10^28`, `sa = 7/8`, `eps = 1/200`, bit-for-bit identical to RC1). Note: trailing `sealed_*` float fields (including `sealed_max_6d_val = 1.38e-5` from an early coarse unfiltered pre-pass) are unused exploratory metadata and do not enter any verification gate.
-- `cert_102c_turbo_sub955.h`: Exact-`ℚ` outward-rounded + dyadic slab-midpoint re-centered C++ header (`744` raw + `12,834` slab-recentered intervals, bit-for-bit identical to RC1).
-- `verify_exact_102c_record.py`: Standalone Python 3 stdlib-only verifier (rejects `-O`/`-OO`): 46/46 exact `LDL^T`, exact `ℚ(√5)` volume & bound, independent 558-pair Stein contraction, exact `ℚ(√5)` domain-covering constants (`A_MAX_HI`, `B_MAX_HI`, `T_I_HI`, all 18 `M6_IV`), `min_kt`/`max_kt` & group indices, and all `744 + 12,834` intervals.
-- `verify_shards_102c.py`: Standalone Python 3 stdlib-only slab-coverage & provenance verifier (rejects `-O`/`-OO`): checks exact IEEE-754 hex slab chaining from `2.01` to `+inf`, exact binary-tree count identities (`nodes + dom == 2*(neg + ov + dom) - 2304`), non-triviality, and live SHA-256 binding of `cert_102c_record.json`, `cert_102c_turbo_sub955.h`, `certify_102c_tm3.cpp`, and `logs_sub955/RUN_PROVENANCE.json`.
-- `certify_102c_tm3.cpp`: Hardened zero-FMA (`FMA_CNT = 0`), hardware-`FE_UPWARD` C++17 6D `TM3` branch-and-bound certifier with compile-time `FLT_EVAL_METHOD == 0` / no-fast-math guards, per-thread `start_tm()`/`finish_tm()` rounding and exception checks, inverse-hull guards, non-finite upper-bound abort, exit code `3` on partial/capped/empty runs, and cryptographic `PROVENANCE` log output.
-- `audit_fma.py`: Standalone Python 3 stdlib-only disassembly verifier (rejects `-O`/`-OO`, unreadable binaries, missing FP multiplications, and any fused multiply-add instruction; verified on macOS ARM64 Apple LLVM 21.0.0 and Linux x86-64 GCC 14.2.0).
-- `compare_slabs.py`: Standalone Python 3 stdlib-only slab-replay comparator verifying coverage endpoints, provenance hashes, and full binary-tree counters against the locked RC2 reference logs in `logs_sub955/`.
-- `logs_sub955/`: Complete locked RC2 10-slab logs (`slab_0.log`..`slab_9.log`, `624,151,110` visited nodes excluding outside-domain rejections, `320,358,069` terminal boxes, `16,187,139` internal `skip` splits, `uncert = 0`), plus `RUN_PROVENANCE.json`, `FMA_AUDIT.log`, `EXACT_VERIFY.log`, and `SLAB_SUMMARY.log`. Note: the same deterministic `2,000`-point (`srand(20261212)`) diagnostic smoke test is repeated at the start of each slab run.
-- `LICENSE`: Dual licensing notice preserving Chucheng Xiang's MIT copyright notice (for adapted `proof_s28_s5` code) and CC BY 4.0 (for manuscript text and tables).
-- `SHA256SUMS.txt`: Cryptographic SHA-256 manifest of all files in this `v1.0.0` release. All 32 locked RC2/RC3 evidence files (`cert_102c_record.json`, `cert_102c_turbo_sub955.h`, `certify_102c_tm3.cpp`, `verify_exact_102c_record.py`, `verify_shards_102c.py`, `paper/references.bib`, `LICENSE`, all `logs_sub955/*`, and all `lean_bundle/*`) plus `audit_fma.py` and `compare_slabs.py` are 100% SHA-256 byte-identical to RC3.
+- `cert_102c_m12_60grp_sealed_v4.json` — Exact-$\mathbb{Q}$ 6-block (`S0:14, S1:23, S5:22, S6:22, S10:13, S12:7` = 101 pivots) integer SDP witness (`DEN = 10^24`).
+- `syzygy_60_m12_exact.json` — Exact $60 \times 105$ rational reduction matrix (max denominator `5625`), regenerated byte-identically by `prove_syzygy_60_m12_exact.py`.
+- `cert_102c_m12_60grp_sealed_v4_d0.h`, `cert_102c_m12_60grp_sealed_v4_bulk02.h` — Exact outward-rounded C++ headers (`eps = 0` for collar, `eps = 1/50` for bulk, 19 recentered slabs).
+- `certify_102c_collar_fast.cpp`, `certify_102c_bulk_cm3_fast.cpp` — Zero-FMA, hardware `FE_UPWARD`, Full-CM3 C++17 certifiers with mandatory `-DCERT_HDR_SHA256` / `-DCERT_SRC_SHA256`, FIPS-180-4 runtime `bin_sha256`, `xorshift64*`, pinned root counts (`1152` collar / `576` bulk), and startup TM mutation guards (`E1/M1/M2/M3/M5/M8/REF`). *(Frozen verbatim to preserve cryptographic `src_sha256`/`bin_sha256` binding with all 23/23 replay logs; two cosmetic comments at `collar:864` and `bulk:385` are historical labels only.)*
+- `verify_102c_sub937_full.py` — Pure-stdlib exact-$\mathbb{Q}$ & strict log/provenance verifier (Gates 1–5; pins canonical `syzygy_60_m12_exact.json` SHA-256 and enforces strict ASCII decimal grammar with zero octal ambiguity).
+- `prove_syzygy_60_m12_exact.py` — Zero-sampling symbolic $\mathbb{Q}(\sqrt{5})$ proof of $F_2 = F_4 = F_8 = 0$ and all `45/45` rational syzygies (`1125/1125` exact zeros).
+- `verify_102c_2chart_collar_exact.py` — Pure-stdlib 2-chart collar inverse-mapping & zero-leakage companion audit.
+- `verify_quadrature_crosscheck.py` — Independent 45-digit $15^3$ Gauss-Hermite quadrature cross-check across 12 poses.
+- `audit_fma.py` — Hardened multi-architecture zero-FMA disassembly auditor.
+- `test_negative_controls.py` — 48-attack adversarial negative-control & compiled C++ mutation test suite.
+- `lean/` — Lean 4 (`v4.33.1`) formalization (`Tao102cV2`, 0 `sorry`, standard axioms only, verified by `leanchecker`: 6-block 101-pivot PD, Machin/volume/bound/seam/geometry enclosures, coefficient-wise $F_2=F_4=F_8=0$, and single-pose syzygy check).
+- `paper/tao_102c_v2_dodecahedra.tex`, `paper/tao_102c_v2_dodecahedra.pdf` — Referee-grade manuscript with complete proofs of Theorem 1.1, Theorem 4.1 (2-chart collar covering), Proposition 3.1 (105->60 syzygies), and Lemma 5.1 (Higham-$\gamma_n^{\mathrm{dir}}$ round-off derivation).
+- `SHA256SUMS.txt` — Immutable SHA-256 manifest of all 57 source, certificate, Lean, manuscript, and verified 23-run replay log files.
 
-## Independent Verification Commands
+## License
 
-1. **Verify cryptographic manifest:**
-   ```bash
-   shasum -a 256 -c SHA256SUMS.txt
-   ```
-2. **Run standalone Python `Fraction` exact verifier (omit `-O`/`-OO`):**
-   ```bash
-   python3 -I -S -B verify_exact_102c_record.py cert_102c_record.json cert_102c_turbo_sub955.h
-   ```
-3. **Verify zero-ULP-gap 10-slab IEEE-754 hex chain, tree identities, and SHA-256 provenance:**
-   ```bash
-   python3 -I -S -B verify_shards_102c.py cert_102c_record.json logs_sub955
-   ```
-4. **Verify Lean 4.34.1 formalization (zero Mathlib download, fresh kernel replay + axiom audit):**
-   ```bash
-   (cd lean_bundle && lake --wfail build && lake env leanchecker -v --fresh Tao102c && lake env lean check_axioms.lean)
-   ```
-5. **Local manuscript PDF rebuild (Tectonic 0.17.0).** Archive the TeX bundle as well as the binary for cross-platform comparisons.
-   ```bash
-   (cd paper && TZ=UTC SOURCE_DATE_EPOCH=1797508800 tectonic main.tex)
-   ```
-6. **Compile & strict zero-FMA audit of the hardened C++17 `TM3` certifier:**
-   ```bash
-   HDR_SHA=$(shasum -a 256 cert_102c_turbo_sub955.h | awk '{print $1}')
-   SRC_SHA=$(shasum -a 256 certify_102c_tm3.cpp | awk '{print $1}')
-   # ARM64 / Apple Clang (add -mno-fma on x86-64 GCC):
-   clang++ -O2 -std=c++17 -frounding-math -ffp-contract=off -pthread \
-     -DCERT_HEADER=\"cert_102c_turbo_sub955.h\" \
-     -DCERT_HDR_SHA256=\"$HDR_SHA\" -DCERT_SRC_SHA256=\"$SRC_SHA\" \
-     certify_102c_tm3.cpp -o certify_102c_tm3
-   # Reject unreadable output, absent FP multiplies and any detected FMA.
-   python3 -I -S -B audit_fma.py --test
-   python3 -I -S -B audit_fma.py ./certify_102c_tm3
-   ```
-   The optional second argument selects the objdump executable. This disassembly check is necessary but does not establish rounding semantics or binary equivalence.
-
-7. **Replay the slabs from the verification root** (Bash, after step 6). Keep fresh logs separate from the reference set. The production commands and hashes are in `logs_sub955/RUN_PROVENANCE.json`.
-
-   ```bash
-   set -eu
-   OUT=$(mktemp -d)
-   sha256sum ./certify_102c_tm3 > "$OUT/binary.sha256" || shasum -a 256 ./certify_102c_tm3 > "$OUT/binary.sha256"
-   edges=(2.0099 2.30 2.45 2.60 3.20 3.70 4.30 5.00 5.55 6.50)
-   for i in {0..8}; do
-       ./certify_102c_tm3 "${edges[i]}" "${edges[i+1]}" --depth 56 --threads 8 > "$OUT/slab_$i.log" 2>&1
-   done
-   ./certify_102c_tm3 --tail 6.50 --depth 56 --threads 8 > "$OUT/slab_9.log" 2>&1
-   python3 -I -S -B compare_slabs.py . "$OUT"/slab_{0..9}.log
-   ```
-   The comparison expects identical coverage and counters. A mismatch warrants investigation. This diagnostic supplements the two mathematical and provenance checks in steps 2 and 3. A short test can restrict the loop to `2 8`, omit the tail and compare only `"$OUT"/slab_{2,8}.log`.
-
-## Provenance and License
-
-The C++ certifier (`certify_102c_tm3.cpp`) and both Python verification scripts (`verify_exact_102c_record.py`, `verify_shards_102c.py`) adapt Chucheng Xiang's MIT-licensed `proof_s28_s5` implementation from `xccElephant/dodecahedron-packing-bounds` v1.0.0 (commit `8ee13e8`). The core zero-FMA `TM3` engine is Xiang's; this release contributes the expanded `S0+S1+S3+S5` witness, exact-`ℚ` slab re-centering and runtime/provenance hardening, the Lean 4.34.1 arithmetic and rational Bombieri reproducing-kernel bridge, and complete 10-slab re-certification achieving `0.954935584`. Code and Lean formalizations are licensed under the MIT License (preserving Xiang's upstream MIT copyright notice verbatim); manuscript text and tables are licensed under CC BY 4.0. See `LICENSE`.
+Dual-licensed: **MIT** for software, C++ certifiers, verification scripts, certificate data, and Lean 4 formalization; **CC BY 4.0** for manuscript text and tables (`LICENSE`).

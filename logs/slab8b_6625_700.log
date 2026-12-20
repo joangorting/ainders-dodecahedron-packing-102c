@@ -1,0 +1,4 @@
+SOUNDNESS AUDIT PASS (TM guards E1/M1/M2/M5/REF + 1000 finite + 1000 TAIL_TAU = 2000 randomized 6D points across C_{Ih} x V_I verified inside [lb, ub]!)
+COVERED_R_HEX=[0x1.a8p+2, 0x1.cp+2] (dec=[6.625000000, 7.000000000])
+SLAB [6.625000, 7.000000] (576/576 roots, shard 0/1, 8 threads): wall=2501.308s (est_full=2501.31s) | nodes=79104645 (vis=82113320, 31625/s) maxD=23 | neg=38066417 ov=0 skip=0 dom=3008675 uncert=0 tree_ok=1 -> PASS
+PROVENANCE: header=cert_102c_m12_60grp_sealed_v4_bulk02.h hdr_sha256=742c97963a65524a4c049c554bacc3c4f02c139294558d2891827d2375806a45 src_sha256=3b5816f0a2d3750175eb7b7c30e49a224e6bb5f633447dbc2fcf72870a29ff5f bin_sha256=17084cbb84c828643e565e619f67b8ea2453399b362b8d3150660b60ed2f5640 flags=recenter:1,max_depth:56,cegar_cap:8,max_nodes:0

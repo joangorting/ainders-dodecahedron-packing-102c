@@ -1,5 +1,0 @@
-[PASS 1/5] Exact rational LDL^T PSD: S0(10/10>0, min=7.48e-17), S1(16/16>0, min=1.51e-16), S3(9/9>0, min=3.03e-15), S5(11/11>0, min=6.40e-16)
-[PASS 2/5] Exact Q(sqrt(5)) volume + bound: raw < 0.94075360563 (ceil9=0.940753606), eff (eps=1/200) <= 0.954935584
-[PASS 3/5] Independent exact-Q Stein contraction matches JSON bit-for-bit (6 E-groups + 56 S-groups)
-[PASS 4/5] Exact Q(sqrt(5)) domain constants (A_MAX_HI, B_MAX_HI, T_I_HI, 18 M6_IV) + min_kt/max_kt + 744 raw + 12834 exact-Q slab-recentered intervals (9 slabs) verified!
-[PASS 5/5] Analytic inner overlap proved for all r < 201/100 (2.010000); ALL EXACT CHECKS PASS!
