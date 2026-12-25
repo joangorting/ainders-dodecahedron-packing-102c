@@ -87,3 +87,7 @@ The archived C++ introductory comments do not bound the full global quartic accu
 ## License
 
 Dual-licensed: **MIT** for software, C++ certifiers, verification scripts, certificate data, and Lean 4 formalization; **CC BY 4.0** for manuscript text and tables (`LICENSE`).
+
+## AI-Assisted Research & Verification Disclosure
+
+This work was conducted by **Anders Houlberg** (Research Lead, Ainders Math Lab, Copenhagen, Denmark) using Ainders Math Lab's AI-assisted mathematical research and formal-verification workflow, covering literature analysis, search-heuristic engineering, formalization, code synthesis, and independent multi-model adversarial review. Every mathematical claim and certificate in this repository is independently machine-checked by formal proof kernels and/or deterministic external verifiers, and the human author takes full responsibility for the release.
